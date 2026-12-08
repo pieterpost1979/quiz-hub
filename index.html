@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Hub</title>
+<meta name="description" content="Quiz Hub: Nederlandstalige multiple-choice quizzen per cursus. Fout beantwoorde vragen komen terug aan het einde van elke reeks.">
+
+<style>
+  :root{
+    --bg:#0b1220; --panel:#131c2f; --panel2:#1a2540; --line:#273455;
+    --text:#e8edf7; --muted:#93a0bd; --accent:#4da3ff; --accent2:#7c5cff;
+    --good:#2fd08a; --bad:#ff5d6c; --gold:#ffc83d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+  body{background:
+    radial-gradient(900px 500px at 85% -10%, rgba(124,92,255,.18), transparent 60%),
+    radial-gradient(800px 500px at -10% 10%, rgba(77,163,255,.16), transparent 60%), var(--bg);
+    background-attachment:fixed}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:clamp(26px,5vw,38px);margin:0 0 6px;letter-spacing:-.5px}
+  h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);margin:0 0 22px}
+  .topbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap}
+  .pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--muted)}
+  .pill b{color:var(--text)}
+  .pill.round2{border-color:var(--gold);color:var(--gold)}
+  button{font:inherit;cursor:pointer}
+  .btn{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:0;border-radius:12px;padding:12px 22px;font-weight:600;font-size:16px;transition:transform .08s,filter .15s}
+  .btn:hover{filter:brightness(1.1)} .btn:active{transform:scale(.98)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+  .btn.ghost:hover{color:var(--text);border-color:var(--muted)}
+  /* series grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;color:var(--text);transition:transform .12s,border-color .15s}
+  .card:hover{transform:translateY(-2px);border-color:var(--accent)}
+  .card .n{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .card .t{font-size:17px;font-weight:600;margin:4px 0 6px}
+  .card .m{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+  .stars{color:var(--gold);letter-spacing:2px}
+  .card.mix{grid-column:1/-1;background:linear-gradient(135deg,rgba(77,163,255,.15),rgba(124,92,255,.18));border-color:var(--accent2)}
+  /* play */
+  .bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-bottom:18px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+  .q{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+  .q h2{margin:0 0 18px;font-size:clamp(18px,3.4vw,23px);line-height:1.35}
+  .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--gold);border:1px solid var(--gold);border-radius:99px;padding:2px 10px;margin-bottom:12px}
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--panel2);border:2px solid var(--line);color:var(--text);border-radius:12px;padding:13px 15px;font-size:16px;line-height:1.4;transition:border-color .12s,background .12s}
+  .opt kbd{flex:none;width:26px;height:26px;border-radius:7px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font:600 13px inherit;color:var(--muted)}
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt:disabled{cursor:default}
+  .opt.good{border-color:var(--good);background:rgba(47,208,138,.14)}
+  .opt.bad{border-color:var(--bad);background:rgba(255,93,108,.14)}
+  .opt.dim{opacity:.55}
+  .fb{margin-top:16px;padding:14px 16px;border-radius:12px;font-size:15px;line-height:1.5;display:none}
+  .fb.show{display:block}
+  .fb.good{background:rgba(47,208,138,.12);border:1px solid var(--good)}
+  .fb.bad{background:rgba(255,93,108,.12);border:1px solid var(--bad)}
+  .fb strong{display:block;margin-bottom:4px}
+  .next{margin-top:16px;text-align:right;display:none}
+  .next.show{display:block}
+  /* result / interstitial */
+  .center{text-align:center}
+  .big{font-size:56px;margin:6px 0}
+  .score{font-size:44px;font-weight:800;margin:4px 0}
+  .stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0 22px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-width:120px}
+  .stat b{display:block;font-size:22px}
+  .stat span{font-size:12px;color:var(--muted)}
+  .review{text-align:left;margin:16px 0 22px;display:grid;gap:8px}
+  .rv{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
+  .rv em{display:block;color:var(--good);font-style:normal;margin-top:3px}
+  .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .hidden{display:none!important}
+  .userbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-bottom:10px;color:var(--muted);font-size:14px}
+  .userbar .btn{padding:4px 12px;font-size:13px}
+  .login{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:520px}
+  .loginrow{display:flex;gap:10px;margin:8px 0 14px}
+  .loginrow input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font:inherit}
+  .loginrow input:focus{outline:2px solid var(--accent);border-color:transparent}
+  .loginlist{margin-bottom:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chip{display:inline-flex;align-items:center;gap:2px}
+  .chip .x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;padding:4px}
+  .chip .x:hover{color:#ff6b6b}
+  .login .hint{font-size:12px;color:var(--muted)}
+  .card:disabled{opacity:.5;cursor:not-allowed;transform:none;border-color:var(--line)}
+  .prog{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+  .prog .ptop{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+  .prog .hint{font-size:12px;color:var(--muted);margin-top:8px}
+  .bar.sm{height:5px;margin:2px 0 10px}
+  .warn{background:rgba(255,200,61,.12);border:1px solid var(--gold);color:var(--gold);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+  .backup{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .backup p{color:var(--muted);font-size:14px;margin:6px 0 12px}
+  .backup .btn{padding:8px 16px;font-size:14px}
+  footer{margin-top:30px;color:var(--muted);font-size:12px;text-align:center}
+</style>
+<style>
+  .courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .course{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:left;color:var(--text);transition:transform .12s,border-color .15s}
+  .course:hover{transform:translateY(-3px);border-color:var(--accent)}
+  .course .ic{font-size:34px;margin-bottom:6px}
+  .course .t{font-size:20px;font-weight:700;margin-bottom:4px}
+  .course .s{font-size:13px;color:var(--muted);margin-bottom:14px;min-height:34px}
+  .crumb{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .crumb a{color:var(--muted);text-decoration:none;font-size:14px;cursor:pointer}
+  .crumb a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="app"></div>
+  <footer id="foot"></footer>
+</div>
+
+<!-- ===== CURSUSSEN =====
+     Een nieuwe cursus toevoegen = een bestand in de map courses/ + hier één regel erbij (zie README.md). -->
+<script>window.COURSES = [];</script>
+<script>
+/* Cursus: Exchange Online (Cloud Services H4). Formaat per vraag: [vraag, juist antwoord, [fout, fout, fout], uitleg] */
+COURSES.push({
+ id:'exchange-online',
+ title:'Exchange Online',
+ subtitle:'Cloud Services · Hoofdstuk 4 – Managing Exchange Online',
+ icon:'✉️',
+ series:[
+ { title:"Introductie & beheer", qs:[
+  ["Wat is een e-mailclient?","Software waarmee je e-mails verzendt, ontvangt en beheert",["De server waarop alle mailboxen van een organisatie staan","Een DNS-record dat controleert welke afzenders geldig zijn","Een filter dat spam en malware uit je inbox weghoudt"],"Een e-mailclient is de interface tussen jou en je e-mailserver; lokaal geïnstalleerd of via de browser."],
+  ["Welke van deze e-mailclients is gratis en open source?","Mozilla Thunderbird",["Microsoft Outlook","Apple Mail","Mailbird"],"Thunderbird is gratis, open source en geschikt voor meerdere e-mailaccounts."],
+  ["Wat is Microsoft Exchange Online?","Een cloudplatform voor e-mail, agenda, contacten en taken",["Een mailserver die je zelf op je eigen hardware installeert","Een registratiedienst voor domeinnamen en DNS-zones","Een beveiligingstool die vooral spam uit mail filtert"],"Exchange Online is de cloudservice achter Outlook-mail, agenda's en gedeelde mailboxen."],
+  ["Waar beheer je de Exchange Online-service?","In het Exchange admin center (EAC)",["In het Teams admin center (TAC)","In de Windows Mail-app (instellingen)","In Microsoft Clipchamp (video-editor)"],"Exchange Online beheer je in het Exchange-beheercentrum (EAC)."],
+  ["Waarom wordt de standaard Windows Mail-app afgeraden als je Outlook kan gebruiken?","Outlook biedt veel meer mogelijkheden",["Omdat Mail geen e-mail kan versturen via Exchange","Omdat Mail enkel met het POP3-protocol overweg kan","Omdat Mail een aparte betalende licentie nodig heeft"],"Mail is gratis ingebouwd in Windows, maar Outlook biedt veel meer mogelijkheden."],
+  ["Welke extra rol krijgt de groep sgrExchangeBeheerder om serviceproblemen en service health op te volgen over meerdere M365-services?","Service Support-beheerder",["Globaal beheerder (Global Admin)","Facturatiebeheerder (Billing)","Rapportlezer (Reports Reader)"],"Service Support-beheerder: serviceproblemen opvolgen, service health bekijken en supporttickets beheren."],
+  ["Hoe zijn Frank en Cara in de oefening Exchangebeheerder geworden?","Via een groep die als eligible in PIM staat",["Door permanent Globaal beheerder te worden in Entra","Door zelf een Exchange-licentie voor beheerders te kopen","Via een transportregel die hun rol automatisch toekent"],"Je maakt sgrExchangeBeheerder aan en neemt die als eligible op in PIM (Privileged Identity Management)."],
+  ["Wat is typisch voor de startpagina van de M365 admin centers?","Een aanpasbaar dashboard met cards",["Een vaste pagina die je niet kan aanpassen","Een overzichtspagina die enkel Global Admins zien","Een lijst met alle mailboxen van de tenant"],"Startpagina's (dashboards) kan je zelf bewerken en bevatten ook links naar trainingen en nieuwigheden."],
+ ]},
+ { title:"Protocollen & poorten", qs:[
+  ["Welke poort gebruikt SMTP standaard (onbeveiligd)?","25",["110","143","993"],"SMTP gebruikt standaard TCP-poort 25 – onbeveiligd en niet versleuteld."],
+  ["Welke poort is de aanbevolen veilige TLS-poort voor SMTP (STARTTLS)?","587",["25","465","995"],"Poort 587 gebruikt TLS (de opvolger van SSL) en is de aan te raden SMTP-poort."],
+  ["Welke SMTP-poort hoort bij een beveiligde SSL-verbinding (SMTPS, ouder)?","465",["25","587","143"],"Poort 465 = SMTPS (SMTP Secure, oud)."],
+  ["Welke poort is de versleutelde poort voor POP3?","995",["110","993","143"],"POP: 110 = onversleuteld, 995 = versleuteld."],
+  ["Welke poort is de standaard, onversleutelde poort voor IMAP?","143",["993","110","587"],"IMAP: 143 = zonder versleuteling (niet aangeraden), 993 = versleuteld."],
+  ["Welke poort is de aanbevolen versleutelde poort voor IMAP?","993",["143","995","25"],"Poort 993 is geschikt voor een versleutelde IMAP-verbinding."],
+  ["Wat is het gedrag van POP3?","E-mails worden opgehaald en staan daarna op je computer",["Mail blijft altijd synchroon staan op al je apparaten tegelijk","Mail wordt enkel in versleutelde vorm naar de server verzonden","Mail wordt automatisch doorgestuurd naar een tweede mailbox"],"POP3 werkt als een postkantoor: je haalt de post op en hij staat niet meer op de server. Handig voor gebruik op één apparaat."],
+  ["Wat onderscheidt IMAP van POP3?","Berichten blijven op de server en je gebruikt ze op meerdere apparaten",["IMAP haalt alle berichten volledig binnen en wist ze daarna van de server","IMAP werkt zonder mailserver en synchroniseert rechtstreeks tussen apparaten","IMAP kan uitsluitend mails verzenden, ontvangen doet enkel POP3"],"IMAP maakt een kopie op je computer en houdt de verbinding open; het bericht blijft op de server staan."],
+  ["Wat doet S/MIME?","Berichten ondertekenen en versleutelen met openbare sleutels",["Spam filteren op basis van het IP-adres van de afzender","Inkomende e-mails automatisch archiveren in een aparte map","DNS-records van een afzendend domein valideren en controleren"],"S/MIME is een encryptietechnologie die berichten beschermt tegen lezen door onbevoegden."],
+  ["Wat is PGP (Pretty Good Privacy)?","Een encryptieprogramma uit 1991 dat niet compatibel is met de meeste maildiensten",["Een Microsoft-protocol uit 2010 dat de mailflow tussen servers in Exchange regelt","Een opvolger van SPF die afzenders controleert aan de hand van IP-adressen","Een poortnummer voor de beveiligde verbinding van het IMAP-protocol bij Microsoft"],"PGP gebruikt een eigen protocol; sommige bedrijven bieden end-to-end-encryptie aan via PGP, GPG of andere methodes."],
+ ]},
+ { title:"Moderne authenticatie & SMTP-verzending", qs:[
+  ["Waarmee wordt basisauthenticatie vervangen?","Moderne authenticatie (OAuth 2.0, OpenID Connect, SAML)",["Nog sterkere wachtwoorden die vaker gewijzigd moeten worden","Poort 25 gebruiken voor alle verbindingen met de server","Een DMARC-record publiceren voor het afzenderdomein"],"Bij moderne authenticatie presenteer je eenmalig je login en krijg je een token, bv. met MFA-info."],
+  ["Waarom is basisauthenticatie aantrekkelijk voor cybercriminelen?","Login wordt telkens meegestuurd en er is geen MFA mogelijk",["Het is sneller en lichter dan moderne authenticatie en wordt amper gelogd","Het werkt enkel op poort 25 en laat geen sporen na in de logs","Er is geen gebruikersnaam nodig, enkel een wachtwoord om in te loggen"],"Door de vele authenticaties en het ontbreken van MFA is het een ideaal doelwit; ook voor duizenden loginpogingen."],
+  ["Voor welke mailprotocollen stopt Exchange Online met basisauthenticatie?","POP, IMAP, MAPI, EWS, ActiveSync en Remote PowerShell",["Enkel POP3, alle andere protocollen blijven basisauthenticatie ondersteunen","Enkel Outlook op het web, de rest van de clients blijft ongewijzigd","Alleen berichten in Teams en SharePoint, niet de klassieke mailprotocollen"],"SMTP AUTH kreeg een uitzondering en wordt apart behandeld."],
+  ["Tot wanneer heeft Microsoft de deadline voor SMTP AUTH basisauthenticatie volgens de cursus uitgesteld?","31 december 2026",["30 april 2026","1 januari 2025","31 december 2030"],"De deadline is opnieuw uitgesteld tot 31 december 2026; volledig gedaan ergens in 2027."],
+  ["Welke is GEEN door de cursus genoemde oplossing voor mail verzenden vanuit apparaten/applicaties?","smtp.office365.com met gebruikersnaam en wachtwoord",["Een SMTP-relay connector met vast IP-adres","Direct Send naar het MX-eindpunt van het domein","Azure Communication Services Email als verzendservice"],"smtp.office365.com met basisauthenticatie kan niet meer gebruikt worden."],
+  ["Welk eindpunt gebruik je als SMTP-server in plaats van smtp.office365.com?","Het eigen MX-eindpunt, bv. jouwdomein-com.mail.protection.outlook.com",["smtp.gmail.com, want dat is de externe doorstuurserver voor al het verkeer","localhost op de machine waar het apparaat of de applicatie zelf draait","autodiscover.outlook.com, het eindpunt dat Outlook-clients automatisch opzoeken"],"Het MX-record staat in de DNS-instellingen van je domein (ook in het M365 admin center)."],
+  ["Waarop baseert een SMTP-relay connector zich om te mogen verzenden?","Het publieke IP-adres van het apparaat",["Een gebruikersnaam en wachtwoord van een servicekonto","Het MAC-adres van de printer of scanner","Het DKIM-selector-record van het verzendende domein"],"Je geeft het publieke IP op in de connector; het IP moet ook in je SPF-record staan."],
+  ["Wat kan Direct Send NIET?","Mail bezorgen aan externe ontvangers zoals Gmail-adressen",["Mail versturen naar andere gebruikers in dezelfde tenant van het domein","Verbinden via poort 25 zonder authenticatie van een gebruiker","Het MX-eindpunt van het eigen domein als SMTP-host gebruiken"],"Direct Send is voor interne communicatie zonder authenticatie."],
+  ["Waarom kon de SMTP-relay oefening niet getest worden?","In een M365 Developer Tenant zijn inbound connectors uitgeschakeld",["Het publieke IP-adres van de school stond op een blacklist van spamlijsten","Het SPF-record ontbrak voor het testdomein van de tenant in DNS","Poort 587 werd geblokkeerd door de firewall van het netwerk van de school"],"Dit om misbruik en spam te voorkomen."],
+  ["Wat moet je doen met break-glass accounts in een Conditional Access-regel die basisverificatie blokkeert?","Ze uitsluiten van de regel",["Ze juist opnemen in de regel","Ze tijdelijk verwijderen uit Entra","Ze een extra licentie geven"],"Break-glass accounts moeten altijd bereikbaar blijven, dus sluit je ze uit."],
+ ]},
+ { title:"SPF", qs:[
+  ["Wat controleert SPF (Sender Policy Framework)?","Of je uitgaande mailservers namens jouw domein mogen verzenden",["Of de inhoud van een bericht onderweg door iemand gewijzigd werd","Of het bericht van begin tot einde versleuteld verzonden werd","Hoe groot de bijlagen in een verzonden bericht maximaal mogen zijn"],"SPF helpt spoofing voorkomen."],
+  ["Als wat voor DNS-record publiceer je SPF?","Als TXT-record",["Als CNAME-record","Als MX-record","Als A-record"],"SPF vereist een TXT-record in DNS."],
+  ["Hoe ziet het SPF-record eruit als je volledig in M365 gehost bent?","v=spf1 include:spf.protection.outlook.com -all",["v=spf1 ip4:0.0.0.0 ~all include:outlook.com","v=DMARC1; p=reject; rua=mailto:dmarc@domein.com","v=spf2 include:outlook.com ?all mx a"],"Dit is het standaardvoorbeeld uit de cursus."],
+  ["Hoeveel SPF TXT-records mag je voor één domein hebben?","Slechts één",["Twee","Zoveel je wil","Eén per mailserver"],"Bestaat er al een SPF-record, dan werk je dat bij in plaats van een nieuw toe te voegen."],
+  ["Wat betekent de kwalificatie -all?","Hard fail",["Soft fail","Neutraal","Altijd toestaan"],"-all = hard fail; ~all = soft fail; ?all = neutraal."],
+  ["Wat betekent ~all?","Soft fail",["Hard fail","Neutraal","Alles blokkeren"],"Gebruik je als je niet zeker bent dat je de volledige lijst IP-adressen kent, of in combinatie met DMARC quarantine/reject."],
+  ["Welke SPF-kwalificatie wordt aangeraden niet te gebruiken in een live-implementatie?","?all (neutraal)",["-all (hard fail)","~all (soft fail)","include: (verwijzing)"],"?all is bedoeld voor het testen van SPF."],
+  ["Wat betekent \"ip4\" in een SPF-record?","Je geeft een IPv4-adres of bereik op",["Je gebruikt versie 4 van het SPF-protocol","Je blokkeert alle verkeer op poort 4","Je verwijst naar een DKIM-selector voor het domein"],"Voor IPv6 gebruik je ip6; bereiken kunnen met CIDR-notatie."],
+  ["Waarom faalt SPF vaak bij doorgestuurde berichten?","De doorsturende server staat niet in het SPF-record van het oorspronkelijke domein",["Doorgestuurde berichten worden door de doorstuurserver altijd automatisch versleuteld","SPF werkt enkel voor mail die via poort 25 van server naar server verstuurd wordt","Het DKIM-record van het oorspronkelijke domein verloopt zodra een bericht doorgestuurd wordt"],"Daarom gebruik je SPF samen met DKIM en DMARC."],
+  ["Wat kan er gebeuren als je aangepaste domein geen SPF-record heeft?","Sommige ontvangende servers weigeren het bericht",["Mails komen enkel nog binnen na een MFA-controle","Microsoft blokkeert het domein volledig in de tenant","Alle verstuurde mails belanden voortaan in Postvak IN"],"De ontvanger kan niet valideren dat het bericht van een geautoriseerde server komt."],
+ ]},
+ { title:"DKIM & DMARC (basis)", qs:[
+  ["Wat is het doel van DKIM?","Bewijzen dat er niet met het bericht geknoeid is",["Controleren welke IP-adressen mogen verzenden voor het domein","Spamberichten herkennen en uit de inbox weghouden","Mailboxen van gebruikers versleutelen op de server"],"DKIM voegt een digitale handtekening toe aan de berichtkop."],
+  ["Hoe werkt DKIM met sleutels?","Een privésleutel ondertekent de berichtkop; de openbare sleutel staat in DNS",["Een openbare sleutel ondertekent de berichtkop; de privésleutel staat in DNS","Beide sleutels worden in de berichtkop van elke mail zelf meegestuurd","Er is geen sleutelpaar, enkel een gedeeld geheim tussen beide servers"],"Ontvangende servers gebruiken de openbare sleutel uit DNS om de handtekening te controleren."],
+  ["Hoeveel CNAME-records publiceer je voor DKIM op een eigen domein?","2 (selector1 en selector2)",["1 (enkel selector1)","3 (selector1, selector2 en selector3)","4 (twee voor DKIM en twee voor SPF)"],"selector1._domainkey en selector2._domainkey."],
+  ["Hoe zit het met DKIM voor het oorspronkelijke onmicrosoft.com-domein?","Dat wordt normaal automatisch ingesteld",["Het kan nooit ingeschakeld worden","Je moet er vier TXT-records voor aanmaken","Het vereist eerst een speciale connector"],"Voor het eigen domein moet je wel zelf de CNAME-records publiceren."],
+  ["Wat is de customDomainIdentifier voor het domein contoso.com?","contoso-com",["contoso.com","contosocom","com-contoso"],"Punten worden vervangen door een streepje."],
+  ["Waar activeer je DKIM-keys grafisch?","In het Security admin center (Defender)",["In het Teams admin center onder beleidsregels","In het SharePoint admin center bij sitebeheer","In de instellingen van de Windows Mail-app"],"Zoek de DKIM-pagina bij de e-mailauthenticatie-instellingen."],
+  ["Waar kijkt DMARC specifiek naar?","Het Van-adres (5322.From) dat de gebruiker ziet",["Alleen naar het IP-adres van de zendende server","De inhoud en het type van de bijlagen","De totale grootte van het bericht"],"SPF kijkt naar het MailFrom-adres; DMARC koppelt dit aan het zichtbare Van-adres."],
+  ["Wanneer slaagt DMARC?","Als SPF of DKIM slaagt én het domein overeenkomt met het Van-domein",["Alleen als SPF én DKIM allebei falen voor dat domein","Als het bericht klein genoeg is om door de server verwerkt te worden","Als het bericht uiteindelijk in Postvak IN van de ontvanger terechtkomt"],"Anders is DMARC mislukt en gebeurt wat in het DMARC-record staat."],
+  ["Welke waarden kan de DMARC-tag p= hebben?","none, quarantine en reject",["allow, block en delete","soft, hard en neutral","start, stop en pause"],"none = geen actie; quarantine = spam/junk; reject = weigeren."],
+  ["Wat is een goede DMARC-strategie?","Starten met p=none, dan quarantine en uiteindelijk reject",["Meteen p=reject instellen en de rapporten later pas bekijken","Altijd op p=none blijven staan zonder verder te gaan naar strengere policies","Enkel p=quarantine gebruiken, want reject is niet meer aangeraden"],"Ondertussen analyseer je regelmatig de DMARC-rapporten."],
+ ]},
+ { title:"DMARC-tags & ARC", qs:[
+  ["Welke DMARC-tags zijn verplicht?","v= en p=",["rua= en ruf=","pct= en ri=","sp= en fo="],"v=DMARC1 identificeert het record, p= is de policy."],
+  ["Waarvoor dient de tag rua=?","Aangeven waar de dagelijkse DMARC-rapporten naartoe gestuurd worden",["Het beleid voor subdomeinen van het domein vastleggen in DNS","Het percentage berichten bepalen waarop het beleid van toepassing is","De alignment-modus voor SPF instellen, strikt of relaxed"],"rua = aggregate rapporten met dagelijkse samenvattingen."],
+  ["Waarom genereren grote providers (Google, Microsoft, Yahoo) geen ruf-rapporten meer?","Door het risico op blootstelling van persoonsgegevens (PII)",["Omdat DMARC intussen als verouderd protocol bestempeld werd","Omdat het genereren van die rapporten te veel opslag kost","Omdat ruf zelf een veiligheidsrisico voor spam vormt in DNS"],"Forensische rapporten kunnen de volledige inhoud van een mislukte mail bevatten."],
+  ["Wat doet de tag pct= in een DMARC-record?","Bepaalt het percentage berichten waarop het beleid geldt",["Telt hoeveel DMARC-rapporten er per dag verstuurd worden","Geeft het aantal subdomeinen weer waarop het record geldt","Bepaalt de levensduur (TTL) van het DNS-record zelf"],"Standaard 100; verlagen helpt bij een geleidelijke implementatie."],
+  ["Wat doet de tag sp=?","Definieert het beleid voor subdomeinen",["Stelt het SPF-record voor het domein in","Bepaalt de spamdrempel voor inkomende berichten","Geeft een tweede policy voor de rapporten op"],"Subdomeinen nemen standaard het bovenliggende beleid over."],
+  ["Wat betekent fo=1?","Rapporteren wanneer SPF of DKIM mislukt",["Geen enkel forensisch rapport meer versturen","Enkel rapporteren wanneer SPF mislukt, DKIM negeren","Enkel rapporteren wanneer DKIM mislukt, SPF negeren"],"fo=0 geen, fo=1 SPF of DKIM, fo=s SPF, fo=d DKIM."],
+  ["Welk probleem lost ARC (Authenticated Received Chain) op?","Doorgestuurde berichten die anders hun authenticatie-resultaten verliezen",["Het versleutelen van bijlagen tijdens het transport naar de ontvanger","Het blokkeren van IP-adressen die bekend staan als spamversturende servers","Het verwijderen van oude en ongebruikte mailboxen uit de tenant na verloop van tijd"],"ARC behoudt de verificatieresultaten van alle tussenliggende hops."],
+  ["Waar voeg je vertrouwde ARC-sealers toe?","In het Defender-portaal, op het ARC-tabblad (naast DKIM)",["In het Teams admin center onder de instellingen voor externe toegang","In de DNS-instellingen bij je domeinregistrar als extra TXT-record","In de instellingen van de Outlook-app voor elke gebruiker apart"],"Via PowerShell kan het met Set-ArcConfig -ArcTrustedSealers."],
+  ["Wat toont de d=-tag in een ARC-Seal header?","Het domein van de ARC-sealer (bij Gmail typisch google.com)",["Het domein van de ontvanger van het bericht in kwestie","De DKIM-selector die bij het ondertekenen gebruikt werd","Het IP-adres van de oorspronkelijke afzender van het bericht"],"Zo vind je de domeinnaam van de sealer die je als vertrouwd kan toevoegen."],
+  ["Waarom is Mailchimp GEEN ARC-sealer?","Het verstuurt via eigen servers met eigen SPF/DKIM, buiten een forwarding-keten",["Omdat het bedrijf daarvoor te klein is om erkend te worden","Omdat het platform geen enkele DKIM-handtekening ondersteunt","Omdat het enkel via Outlook-accounts van gebruikers kan versturen"],"Mailchimp heeft geen ARC nodig om authenticatie door te geven."],
+ ]},
+ { title:"Mailboxen: machtigingen & instellingen", qs:[
+  ["Welke machtiging laat een gemachtigde mails versturen alsof de eigenaar ze zelf verstuurde?","Verzenden als (Send as)",["Verzenden namens (Send on behalf)","Lezen en beheren","Volledige toegang"],"Bij Send as ziet de ontvanger enkel de eigenaar als afzender."],
+  ["Wat toont de ontvanger bij Verzenden namens (Send on behalf)?","Het Van-adres met de gemachtigde namens de eigenaar",["Enkel de naam van de eigenaar van het postvak, niets anders","Niets, de afzender blijft volledig verborgen voor de ontvanger","Alleen het IP-adres van de gemachtigde die het bericht verstuurde"],"De delegate wordt wel vermeld."],
+  ["Kan een gemachtigde met enkel de machtiging Verzenden als zich aanmelden bij het postvak?","Nee, enkel verzenden",["Ja, met volledige toegang tot alles","Ja, maar enkel om mails te lezen","Ja, maar alleen met MFA ingeschakeld"],"Aanmelden/lezen vereist Lezen en beheren."],
+  ["Wat kan een gemachtigde met enkel Lezen en beheren NIET?","Berichten verzenden vanuit het postvak",["De mailbox openen in Outlook of Outlook op het web","Berichten in het postvak lezen en beantwoorden","Berichten uit het postvak verwijderen of verplaatsen"],"Daarvoor heeft hij ook Verzenden als of Verzenden namens nodig."],
+  ["Waarop moet je letten bij een gehackt account in verband met doorsturen?","Controleren of de hacker doorstuurregels heeft ingesteld",["Doorsturen standaard aanzetten voor alle gebruikers van de tenant","De mailbox meteen omzetten naar een gedeelde mailbox zonder licentie","Alle aliassen van de gebruiker onmiddellijk uit Exchange verwijderen"],"Een hacker laat vaak doorsturen aan zodat hij mails blijft ontvangen."],
+  ["Waarvoor staat het adrestype SPO in de lijst e-mailadressen?","SharePoint Online",["Spam Protection Online","Secure Protocol Option","Single Postbox Owner"],"SIP wordt gebruikt voor Teams."],
+  ["Je voegt suzan.snow@domein toe als default reply-adres. Wat gebeurt er met de UPN?","De UPN blijft gelijk, dus aanmelden met het alias lukt niet",["De UPN wordt automatisch mee aangepast naar het nieuwe adres","Aanmelden kan voortaan zowel met het alias als met de UPN","Het account wordt tijdelijk geblokkeerd tot een admin ingrijpt"],"Aanmelden werkt enkel met de correcte User Principal Name."],
+  ["Wat is de standaard ontvangerslimiet in Exchange Online?","500 ontvangers",["50 ontvangers","1000 ontvangers","Onbeperkt"],"Je kan dit voor bepaalde werknemers lager instellen."],
+  ["Wat is een archiefmailbox?","Een tweede mailbox waarin oudere e-mails worden opgeslagen",["Een back-up van de mailbox op een externe USB-stick","Een gedeelde mailbox die meerdere gebruikers samen beheren","Een mailbox die zonder licentie gebruikt mag worden"],"Extra opslagruimte en naleving van bewaarbeleid zonder de primaire mailbox te belasten."],
+  ["Wat doet een mailtip?","Toont een bericht aan wie iets naar deze persoon verstuurt",["Blokkeert alle mails die naar die persoon verstuurd worden","Voegt automatisch een handtekening toe aan elke mail","Verbergt het adres van de persoon in de GAL"],"Bv. 'verantwoordelijke voor IT'; zie de oefening met Ken Meyer."],
+ ]},
+ { title:"Mailboxen aanmaken, bewaren & herstellen", qs:[
+  ["Hoe lang worden permanent verwijderde items standaard bewaard?","14 dagen",["7 dagen","30 dagen","60 dagen"],"Het maximum is 30 dagen."],
+  ["Wat is het maximum van RetainDeletedItemsFor in Exchange Online?","30 dagen",["14 dagen","90 dagen","365 dagen"],"Voor langer bewaren gebruik je In-Place Hold of Litigation Hold."],
+  ["Welk cmdlet verhoogt de bewaartermijn van verwijderde items voor één mailbox?","Set-Mailbox -RetainDeletedItemsFor 30",["New-Mailbox -Identity gebruiker -RetainDeletedItems 30","Set-DkimSigningConfig -Identity domein -RetainFor 30","Get-Mailbox -Identity gebruiker -HoldDays 30"],"Dit gebeurt in Exchange Online PowerShell."],
+  ["Wat los je op met een mailboxplan?","De bewaartermijn voor nieuwe mailboxen die nog op 14 dagen staan",["De licentietoewijzing voor alle bestaande gebruikers van de tenant","De ontvangerslimiet voor externe afzenders die mail versturen","De MX-records van het domein bij de DNS-provider aanpassen"],"De cmdlets voor bestaande mailboxen hebben geen invloed op nieuwe mailboxen."],
+  ["Hoe houd je verwijderde items langer dan 30 dagen bij?","Mailbox in In-Place Hold of Litigation Hold plaatsen",["RetainDeletedItemsFor verhogen naar 90 dagen via PowerShell","Een transportregel maken die alle berichten extra lang bewaart","Een extra alias aan de mailbox toevoegen zodat items blijven staan"],"Zo blijven items bewaard; handig voor juridische zaken."],
+  ["Kan je een nieuwe mailbox aanmaken in het Exchange admin center?","Nee, via PowerShell of het M365 admin center",["Ja, via de knop Nieuwe mailbox in het EAC","Ja, maar enkel voor een gedeelde mailbox in het EAC","Ja, maar alleen wanneer MFA op het account actief is"],"Vreemd genoeg kan EAC enkel bestaande mailboxen beheren."],
+  ["Waarom krijgt een nieuwe Entra-gebruiker nog geen mailbox?","Er is nog geen licentie toegewezen",["Entra kan zelf geen gebruikers aanmaken","De mailbox wordt pas na 90 dagen aangemaakt","De gebruiker moet eerst een alias gekregen hebben"],"Een licentie activeert Exchange Online; zonder usage location krijg je geen automatische licentie."],
+  ["Wat kan een ontbrekende licentie bij een nieuwe gebruiker veroorzaken in de cursusoefening?","De usage location staat niet op België, dus geen automatische licentie",["De gebruiker kan zelf geen wachtwoord meer kiezen bij de eerste aanmelding","De gebruiker heeft bij het aanmaken geen UPN in de tenant gekregen","De DNS-records van het domein ontbreken in de tenant van de gebruiker"],"Na het instellen van usage location krijgt ze automatisch een licentie."],
+  ["Wat gebeurt er met de Exchange Online-mailbox als je het gebruikersaccount verwijdert?","De mailbox verdwijnt uit de EAC-lijst; de gebruiker staat onder verwijderde gebruikers",["Alles blijft ongewijzigd en de mailbox blijft gewoon actief in het EAC","De mailbox wordt automatisch omgezet in een gedeelde mailbox zonder licentie","De mailbox wordt verplaatst naar de OneDrive van de beheerder als back-up"],"Een losse mailbox verwijderen kan met Remove-Mailbox in PowerShell."],
+  ["Vanuit welke bron herstel je een mailbox best?","Dezelfde bron (Entra ID of Exchange Online) waaruit hij verwijderd werd",["Altijd via Entra ID, ongeacht vanuit welke bron hij verwijderd werd","Altijd via Exchange Online, ongeacht vanuit welke bron hij verwijderd werd","Via het Teams admin center onder het gebruikersbeheer van de tenant"],"Anders mislukt de herstelbewerking; let ook op de bewaartermijn."],
+ ]},
+ { title:"Groepen & gedeelde mailboxen", qs:[
+  ["Welk groepstype raadt Microsoft aan?","Microsoft 365-groep",["Distributielijst","Beveiligingsgroep met e-mailfunctie","Dynamische distributielijst"],"Een M365-groep biedt een gedeelde werkruimte voor communicatie, bestanden, agenda en contacten."],
+  ["Waarvoor wordt een distributielijstgroep gebruikt?","Mails of meldingen naar een groep sturen, niet om te antwoorden",["Documenten samen met meerdere collega's tegelijk bewerken en delen","Rechten uitdelen op een SharePoint-site voor een hele afdeling","Mailboxen van een afdeling centraal archiveren in het Purview-portaal"],"Distributielijsten zijn intussen overbodig geworden, behalve voor legacy."],
+  ["Wat is het grote voordeel van een gedeelde mailbox?","Geen eigen licentie nodig",["Hij is altijd end-to-end versleuteld","Hij kan nooit een alias hebben","Hij maakt automatisch een Teams-team aan"],"Gebruikers moeten wel expliciet rechten krijgen."],
+  ["Wat maakt een gedeelde mailbox (zonder M365-groep) NIET aan?","Een SharePoint-site of Teams-team",["Een eigen e-mailadres voor de mailbox","Een ledenlijst met gebruikers die toegang hebben","Aliassen voor extra adressen van de mailbox"],"Zo voorkom je onnodige resources."],
+  ["Wat toont een gedeelde mailbox extra aan alle leden?","Of een bericht al geopend of beantwoord werd door een ander",["De wachtwoorden van de andere leden van het gedeelde postvak","De licenties die aan de andere leden van het postvak toegewezen zijn","De Entra-rollen die de andere leden van het postvak bezitten"],"Handig voor info@- of helpdesk-adressen."],
+  ["Wat is het verschil tussen een gedeeld postvak en een M365-groep e-mailadres?","Een gedeeld postvak is één mailbox; een groepsadres hoort bij samenwerking",["Ze zijn exact hetzelfde en dus onderling inwisselbaar in elke situatie","Een groepsadres heeft nooit leden of eigenaars, enkel een gedeeld postvak wel","Een gedeeld postvak werkt uitsluitend in combinatie met een Teams-team"],"Het gedeelde postvak is voor gezamenlijk e-mailbeheer, niet voor samenwerking buiten e-mail."],
+  ["Wat blijkt moeilijk bij gedeelde mailboxen?","Een groep koppelen waarvan de leden automatisch rechten krijgen",["Een extra alias aan de gedeelde mailbox toevoegen in het admin center","Een licentie aan de gedeelde mailbox toewijzen voor extra opslagruimte","Een gedeelde mailbox weer verwijderen nadat hij aangemaakt werd"],"De oplossing is een script dat regelmatig leden toevoegt met Add-MailboxPermission."],
+  ["Welke instelling in het M365 admin center bewaart verzonden berichten in de sent-box van het gedeelde postvak?","Een optie om verzonden items in het gedeelde postvak op te slaan",["De standaardretentie van de tenant verlengen voor verzonden mail","Een alert policy instellen voor alle verzonden mail van leden","Een ARC-seal toevoegen aan uitgaande berichten van het postvak"],"Zo zie je mails die Wiley als helpdesk verstuurde ook bij de helpdesk."],
+  ["Wat gebeurt er met moderatie volgens de cursus?","Enkel nog met (dynamische) distributielijsten en mail flow-regels",["Het is nu standaard ingeschakeld voor elke groep in de tenant","Het kan enkel nog via PowerShell-cmdlets worden ingesteld, nergens anders","Microsoft heeft moderatie in alle groepstypes volledig uitgeschakeld"],"Microsoft wil dat je automatisering met Purview en transportregels toepast."],
+  ["Welke aanpak gebruikt de groep IT4B om alle werknemers (zonder globale beheerders) te vangen?","Dynamische groep op UPN-domein, departement niet 'admin' en usage location",["Een handmatig bijgehouden lijst waarin beheer alle werknemers toevoegt","Een distributielijst waarop moderatie ingesteld staat voor alle leden","Een gedeelde mailbox waar iedere werknemer afzonderlijk lid van is"],"Departement admin werd via PowerShell ingesteld."],
+ ]},
+ { title:"Contacten, resources & rollen", qs:[
+  ["Wat is het verschil tussen een mail contact en een mail user?","Een mail user kan ook aanmelden in de M365-tenant",["Een mail contact kan wél aanmelden in de M365-tenant","Mail users hebben nooit een extern e-mailadres in het adresboek","Er is geen enkel verschil tussen beide soorten ontvangers"],"Beide zijn externe e-mailadressen die in het adresboek staan."],
+  ["Wat is het voordeel van het extern onthaal-scenario met mail user + gedeelde mailbox?","Je hoeft geen extra licenties aan te kopen",["Er is geen DNS-configuratie meer nodig","Er is geen MFA meer vereist voor de gebruiker","Er is geen SPF-record meer nodig voor het domein"],"De externe medewerker kan toch via jouw domeinnaam e-mailen."],
+  ["Wat is een room-mailbox?","Een mailbox voor een fysieke ruimte zoals een vergaderzaal",["Een mailbox voor een bedrijfswagen of een ander soort voertuig","Een mailbox voor een groep gebruikers die samenwerken aan een project","Een mailbox voor een externe gast die toegang tot de tenant heeft"],"Een equipment-mailbox is voor niet-locatiespecifieke zaken zoals projector of auto."],
+  ["Een projector reserveer je met welk type resourcemailbox?","Equipment (apparatuur)",["Room (vergaderruimte)","Shared (gedeeld postvak)","Mail contact (extern adres)"],"Equipment = laptop, projector, microfoon, bedrijfsauto, ..."],
+  ["Hoe voeg je een vergaderzaal toe aan een afspraak?","Het e-mailadres van de zaal als deelnemer opnemen",["Enkel het locatieveld van de afspraak invullen met de zaalnaam","Er een Teams-vergadering van maken en de zaal uitnodigen","De zaal als gast uitnodigen via het Entra admin center"],"Het locatie-onderdeel is voor wereldwijde plaatsen of rooms in een RoomList."],
+  ["Wat is nodig om een room te laten verschijnen in de room finder?","Een RoomList (via PowerShell) met Set-Place-gegevens",["Een eigen licentie voor de room-mailbox in het admin center","Een extra alias op het mailadres van de room-mailbox","Een gedeelde mailbox met dezelfde naam als de zaal"],"Daarvoor wordt een distributiegroep als RoomList aangemaakt; het kan uren duren."],
+  ["Waar vind je de gastinstellingen voor externe domeinen nu?","In Entra (External Collaboration Settings)",["In het Exchange admin center onder de mail flow-instellingen","In de instellingen van Outlook onder de privacyopties","In het beheer van OneDrive onder de deelinstellingen"],"Vroeger kon dit in EAC."],
+  ["Hoe beginnen eindgebruikersrollen in Exchange?","Met het voorvoegsel My",["Met het voorvoegsel User","Met het voorvoegsel Self","Met het voorvoegsel End"],"Eindgebruikersrollen beheren aspecten waarvan de gebruiker zelf eigenaar is."],
+  ["Wat gebeurt als een gebruiker in meerdere rolgroepen zit met verschillende rechten?","Hij heeft alle rechten van alle rolgroepen samen",["Enkel de rechten van de meest beperkende rolgroep","Enkel de rechten van de eerst toegevoegde rolgroep","Geen enkele, omdat de rechten elkaar tegenspreken"],"De rechten tellen op."],
+  ["Wat doe je best voor je een bestaande rolgroep wijzigt?","Eerst kopiëren en de kopie aanpassen",["Meteen de originele rolgroep aanpassen","De rolgroep eerst verwijderen en opnieuw maken","Een extra alias aan de rolgroep toevoegen"],"Zo kan je altijd terug naar het origineel."],
+  ["Welke rol is het geschiktst als je enkel nieuwe mailboxen wil laten aanmaken?","Mail Recipient Creation",["Recipient Management","Global Administrator","Organization Management"],"Recipient Management kan ook verwijderen en bestaande mailboxen beheren."],
+ ]},
+ { title:"Mail flow-regels", qs:[
+  ["Wat is het belangrijkste verschil tussen mail flow-regels en Postvak IN-regels?","Mail flow-regels werken tijdens het transport, vóór aflevering in de mailbox",["Mail flow-regels werken enkel op berichten die een bijlage bevatten","Postvak IN-regels draaien op de servers, mail flow-regels in Outlook","Er is eigenlijk geen enkel verschil tussen beide soorten regels"],"Ze hebben ook een uitgebreidere set voorwaarden, uitzonderingen en acties."],
+  ["Uit welke componenten bestaat een e-mailstroomregel?","Voorwaarden, uitzonderingen, acties en eigenschappen",["Alleen voorwaarden en acties, meer onderdelen bestaan er niet","Enkel een naam en een prioriteit zonder verdere onderdelen","Een DKIM-selector en een TTL-waarde voor elke verwerkte regel"],"Eigenschappen zijn o.a. wanneer, enforce of test, en de periode."],
+  ["Wat gebeurt er als je een regel maakt zonder voorwaarden en uitzonderingen?","De actie wordt op alle berichten toegepast",["De regel wordt gewoon nooit uitgevoerd","De regel geldt enkel voor uitgaande mail","De regel geldt enkel voor mail met een bijlage"],"Opletten, zeker als de actie 'verwijderen' is."],
+  ["Hoe lang kan het duren voor een nieuwe mail flow-regel effectief werkt?","30 minuten of langer",["Hij werkt onmiddellijk","Precies vijf seconden","Ongeveer een volledige week"],"Test dus niet meteen."],
+  ["Wat betekent Enforce in de regelmodus?","De regel geldt meteen, zonder vooraf te testen",["De regel test alleen en past niets toe","De regel is uitgeschakeld en doet niets","Enkel Policy Tips worden getoond aan gebruikers"],"Kies Test without Policy Tips om eerst via een rapport te testen."],
+  ["Wat doen de Severity-niveaus (Low/Medium/High)?","Geen invloed op de werking, wel nuttig voor beheer en rapportage",["Ze bepalen in welke volgorde de regels verwerkt worden","Ze bepalen of een regel in enforce-modus uitgevoerd wordt","Ze bepalen welke beheerder de regel later mag aanpassen"],"Je kan erop filteren in auditing/rapporten."],
+  ["Wat betekent severity 'Not audit'?","De regel komt niet in de rapportage (best te vermijden)",["De regel wordt bij verwerking altijd overgeslagen door Exchange","De regel krijgt voorrang op alle andere regels in de lijst","De regel blokkeert alle berichten die onder de voorwaarden vallen"],"Regels met Not audit komen niet in het Transport Rule-rapport."],
+  ["Welk adres kies je best om te controleren: header of envelope?","Header (default); het envelope-adres is makkelijker te spoofen",["Altijd het envelope-adres, want dat is betrouwbaarder dan de header","Altijd beide adressen samen, anders werkt de regel niet","Geen van beide, enkel de onderwerpregel van het bericht controleren"],"Het header-adres hoort bij SPF/DKIM/DMARC."],
+  ["Welke prioriteitswaarde wordt als eerste verwerkt?","0 (bovenaan de lijst)",["1 (tweede in de lijst)","100 (onderaan bij grote lijsten)","999 (laagste prioriteit van allemaal)"],"De waarde kan aangepast worden."],
+  ["Wat doet de optie 'Defer' bij een mail flow-regel?","Exchange probeert het later opnieuw bij tijdelijke problemen",["Het bericht wordt meteen definitief verwijderd uit de wachtrij","Het bericht gaat automatisch naar quarantaine van de beheerder","De regel wordt na de fout automatisch uitgeschakeld in de tenant"],"Je kan ook kiezen voor reject als er problemen zijn met het nagaan van de regels."],
+  ["Wat kunnen regels met S/MIME-versleutelde berichten?","Alleen headers inspecteren, de inhoud niet",["Alles inspecteren, ook de volledige inhoud","Enkel de bijlagen van het bericht inspecteren","Niets, ook de headers zijn onleesbaar"],"Regels die de inhoud moeten lezen of wijzigen kunnen niet verwerkt worden."],
+ ]},
+ { title:"Disclaimers, domeinen & connectors", qs:[
+  ["Wat is een verschil tussen een disclaimer en een Outlook-handtekening?","De disclaimer komt pas bij verzenden van de server; de verzender ziet hem niet",["De disclaimer is persoonlijker dan een handtekening van de gebruiker","De handtekening wordt aan serverzijde toegevoegd, de disclaimer lokaal in Outlook","Er is geen enkel verschil, het zijn twee namen voor hetzelfde"],"Een disclaimer is vaste tekst (HTML mogelijk) zonder toegang tot gebruikersprofielen."],
+  ["Waarom werd voor de uniforme handtekening een derde partij gebruikt?","Om naam, voornaam en functie uit het profiel in de disclaimer te krijgen",["Omdat Exchange zelf geen mails kan versturen met een vaste tekst eronder","Omdat DKIM een externe handtekeningdienst verplicht stelt voor disclaimers","Om te vermijden dat berichten door ontvangers als spam gemarkeerd worden"],"Mail flow-regels hebben zelf geen toegang tot gebruikersprofielen."],
+  ["Waarvoor gebruik je Message trace?","Nagaan of een bericht bezorgd of geweigerd werd en wat er mee gebeurde",["Mailboxen van gebruikers kopiëren naar een andere tenant of server","De open poorten van de mailserver testen op beveiligingsproblemen","DKIM-sleutels aanmaken en publiceren voor een domein in de tenant"],"Ook om beleidswijzigingen te valideren."],
+  ["Hoe vraag je een extended report aan bij Message trace?","Als aparte rapportaanvraag; later download je een .csv-bestand",["Via de instellingen van de Outlook-app bij de rapportopties","Via een DNS-query op het domein van de afzender in kwestie","Het wordt meteen in het scherm van het admin center getoond"],"Het gedetailleerde rapport duurt even om klaar te zijn."],
+  ["Wat zijn Remote Domains?","Instellingen voor mail naar externe domeinen (default * voor alle)",["Domeinen die je bij een registrar gekocht hebt voor de tenant","Interne domeinen binnen dezelfde tenant van de organisatie","Domeinen die geen MX-record hebben en dus geen mail ontvangen"],"Je kan voor specifieke domeinen aparte instellingen maken, bv. wél Out-of-Office toelaten."],
+  ["Wat betekent Authoritative bij een geaccepteerd domein?","Je Exchange-organisatie is verantwoordelijk voor ontvangst van mail voor dat domein",["Alle mail voor dat domein wordt altijd doorgestuurd naar een externe server","Het domein wordt enkel gebruikt voor uitgaande mail, niet voor ontvangst","Het domein hoort bij een andere tenant dan de tenant van de organisatie"],"Bij onbekende ontvangers volgt een NDR (non-delivery report)."],
+  ["Wat doet een Internal relay-domein?","Kent Exchange de geadresseerde niet, dan gaat de mail door naar een andere server",["Alle mails voor dat domein worden onmiddellijk verwijderd door Exchange","Alle mails voor dat domein gaan rechtstreeks naar de spammap van de ontvanger","De ontbrekende mailbox wordt automatisch aangemaakt zodra er mail binnenkomt"],"Handig in hybride omgevingen of bij gedeeld domein."],
+  ["Waarom staat het domein bij Combell op Authoritative in de cursus?","De e-mailconfiguratie is volledig voor M365 ingericht",["Combell vereist dit bij alle klanten verplicht","Er draait een hybride omgeving met on-premises Exchange","Er is een mail loop tussen twee systemen"],"Alle mailboxen staan in M365."],
+  ["Welke poort raadt Microsoft tegenwoordig aan voor apparaten die via M365 verzenden (SMTP AUTH)?","587",["25","110","143"],"Voor hybride mailflow met on-premises Exchange is poort 25 nog wel vereist."],
+  ["Welke gebeurtenis is een voorbeeld van een Alert policy?","Een mail loop, trage transportregel, forwarding van nieuwe gebruikers of verlopend certificaat",["Een nieuwe printer die voor het eerst op het bedrijfsnetwerk wordt aangesloten","Een nieuwe licentie die door een beheerder aan een gebruiker wordt toegewezen","Een nieuwe chat die door een gebruiker in Teams wordt gestart met een collega"],"Je kan instellen vanaf hoeveel keer iemand op de hoogte gebracht wordt."],
+  ["Welk rapport toont hoe vaak een mail flow-regel werd toegepast?","Exchange Transport Rule report",["Queued messages report","Inbound messages report","SMTP AUTH clients report"],"Regels met severity 'Not audit' komen er niet in; gegevens kunnen tot vijf dagen duren."],
+  ["Welk rapport toont welke clients nog SMTP AUTH gebruiken?","SMTP AUTH clients report",["Top domain mail flow","Queued messages","Outbound messages in Transit Security"],"Handig om verouderde apparaten op te sporen."],
+ ]},
+ { title:"EOP, spam & bewaarbeleid", qs:[
+  ["Wat is Exchange Online Protection (EOP)?","Een cloudfilter tegen spam, malware en andere mailbedreigingen",["Een mailclient waarmee gebruikers hun mail lezen en beheren","Een DNS-dienst die de MX-records van een domein voor je beheert","Een licentie die het gebruik van een archiefmailbox mogelijk maakt"],"EOP zit in alle M365-organisaties met Exchange Online-postvakken."],
+  ["Wat biedt Defender voor Microsoft 365 méér dan EOP?","Anti-phishing, identiteitsbescherming en geavanceerde dreigingsanalyse",["Enkel een eenvoudige spamfilter voor alle inkomende mail van buiten","Enkel een malwarefilter die bijlagen in inkomende mail scant op virussen","Alleen het beheren van disclaimers en handtekeningen voor uitgaande mail"],"Defender is een veel uitgebreidere beveiligingsoplossing."],
+  ["Wie is vaak de zwakke schakel bij phishing?","De gebruikers",["De routers","DNS","De SMTP-poort"],"Daarom is training cruciaal; Defender bevat phishing-simulatietraining."],
+  ["Waar configureer je spamfilterbeleid tegenwoordig?","In het Microsoft Defender-portaal (security.microsoft.com)",["Enkel nog in het Exchange admin center onder de beveiligingsopties","In het Teams admin center onder de beleidsregels voor berichten","In de instellingen van de Windows Mail-app van elke gebruiker"],"Het EAC verwijst daar via 'Other features' naar door."],
+  ["Wat is het doel van het outbound spambeleid?","Verdachte eigen gebruikers herkennen, bv. die massaal dezelfde mail versturen",["Inkomende mail van externe afzenders blokkeren voordat ze aankomt","DMARC-rapporten genereren en versturen naar de beheerder van het domein","Het SPF-record van het domein controleren op fouten en dubbele records"],"Denk aan een gehackt account of ontevreden werknemer."],
+  ["Wat doen 'Veilige bijlagen'?","Schadelijke inhoud in bijlagen en in SharePoint-, OneDrive- en Teams-bestanden tegenhouden",["Bijlagen automatisch versleutelen voordat ze het bedrijfsnetwerk verlaten","Bijlagen verkleinen zodat ze sneller aankomen en minder opslag gebruiken","Bijlagen automatisch archiveren in het Purview-portaal voor latere inzage"],"'Veilige koppelingen' voorkomen dat gebruikers schadelijke links openen."],
+  ["Wat doet de externe tooltip?","Toont bovenaan een mail van een extern adres een waarschuwing",["Blokkeert alle mails die van externe afzenders afkomstig zijn","Voegt een disclaimer onderaan elke mail van de organisatie toe","Verwijdert de bijlagen uit alle mails die van buiten komen"],"Dit pas je toe met 2 PowerShell-instructielijnen."],
+  ["Waar beheer je gegevenslevenscyclus (bewaarbeleid en labels) centraal?","In het Compliance Center van Microsoft: Purview",["In het Teams admin center onder de bewaarinstellingen","In het Entra admin center onder het gebruikersbeheer","In de instellingen van de Outlook-app bij elke gebruiker apart"],"Bewaarbeleid en bewaarlabels beheren bewaren en verwijderen centraal."],
+  ["Wat is het verschil tussen een statisch en adaptief (dynamisch) bewaarbeleid?","Adaptief selecteert automatisch via een query; statisch kies je vast",["Statisch werkt enkel op Exchange-mailboxen en nergens anders","Adaptief kan enkel op gastaccounts uit andere tenants toegepast worden","Er is eigenlijk geen verschil, het zijn twee namen voor hetzelfde"],"Adaptief werkt zoals een dynamische groep."],
+  ["Waarvoor dienen retentielabels?","Voor uitzonderingen op het algemene bewaarbeleid (langer of korter bewaren)",["Om mailboxen van vertrokken medewerkers definitief te verwijderen","Om ervoor te zorgen dat SPF-controles voor het domein slagen","Om gebruikers tijdelijk te blokkeren die het beleid overtreden"],"Ze geven controle over specifieke items."],
+  ["Welke manieren zijn er voor een labelbeleid?","Publiceren, handmatig toepassen of automatisch toepassen",["Enkel automatisch toepassen door het systeem zonder tussenkomst","Enkel handmatig toepassen door de gebruiker zelf per item","Alleen via een PowerShell-script instellen door een beheerder"],"Automatisch labelen zorgt voor consistentie en compliance."],
+ ]},
+ ]
+});
+
+</script>
+<script>
+/* Cursus: Windows System Administration – AD (Active Directory) en FS (File Server).
+   Bron: Orion (HOGENT), leerpaden AD en FS.
+   Formaat per vraag: [vraag, juist antwoord, [fout, fout, fout], uitleg] */
+COURSES.push({
+ id:'windows-sysadmin',
+ title:'Windows System Administration',
+ subtitle:'Active Directory (AD) en File Server (FS)',
+ icon:'🖥️',
+ series:[
+
+ /* ================= AD ================= */
+ { title:"AD · Van lokaal naar centraal beheer", qs:[
+  ["Waar wordt een lokale gebruikersaccount, zoals PC-ADMIN-01\\jelle, beheerd?","Op die ene specifieke computer",["Op de domain controller van het domein","In het forest van de organisatie","In de DNS-zone van het domein"],"Een lokale account bestaat alleen op de computer zelf. Een andere computer kent die account niet, ook niet als daar een account met dezelfde naam bestaat."],
+  ["Wat is een nadeel van lokaal beheer als een organisatie groeit?","Dezelfde configuratie moet op elke computer apart herhaald worden",["Gebruikers kunnen zich op geen enkele computer meer aanmelden","Er is geen enkel wachtwoord meer nodig om in te loggen","Alle accounts worden na een tijd automatisch verwijderd"],"Meer computers betekent meer herhaald werk, meer kans op verschillen en fouten en geen centraal overzicht."],
+  ["Een beheerder moet één instelling op 40 computers wijzigen, telkens op de computer zelf. Hoeveel afzonderlijke wijzigingen is dat?","40",["1","5","200"],"40 computers × 1 handeling = 40 afzonderlijke wijzigingen. Bij vijf instellingen zijn dat er al 200."],
+  ["Wat is het verschil tussen centraal beheer en automatisering?","Centraal beheer = beheren vanuit één plaats; automatisering = weinig manuele tussenkomst",["Het zijn twee woorden voor exact hetzelfde begrip, zonder verschil","Automatisering is altijd veiliger dan centraal beheer, ongeacht de omgeving","Centraal beheer kan enkel uitgevoerd worden met zelfgeschreven scripts"],"Active Directory maakt beide mogelijk, maar centralisatie alleen betekent niet dat iedere taak automatisch gebeurt."],
+  ["Welke afdelingen heeft de fictieve organisatie BrightLearning?","Administratie, Opleiding en IT",["Financiën, HR en Directie","Verkoop, Marketing en IT","Administratie, Productie en Logistiek"],"BrightLearning is de rode draad door het AD-leerpad: een opleidingsorganisatie voor volwassenen."],
+  ["Hoe heet het domein dat je in de BrightLearning-case opbouwt?","ad.brightlearning.test",["brightlearning.local","dc01.brightlearning.com","ad.brightlearning.net"],".test maakt duidelijk dat het om een geïsoleerde labo-omgeving gaat."],
+  ["Welke rol heeft DC01 in het labo?","Domain controller en DNS-server",["Alleen de Windows-domeinclient van het labo","Een fileserver en printserver voor het domein","Een router die het labo met het internet verbindt"],"DC01 (192.168.50.10) biedt AD DS en DNS aan. CLIENT01 (192.168.50.20) is de domeinclient."],
+  ["Welk IP-subnet gebruikt het geïsoleerde labonetwerk?","192.168.50.0/24",["10.0.0.0/8 (privé klasse A-netwerk)","192.168.1.0/24 (standaard thuisnetwerk)","172.16.0.0/16 (privé klasse B-netwerk)"],"DC01 heeft 192.168.50.10 en CLIENT01 192.168.50.20, beide met subnetmasker 255.255.255.0."],
+  ["Waarom gebruikt CLIENT01 het IP-adres van DC01 als DNS-server?","Omdat DC01 de interne domeinrecords aanbiedt waarmee de client het domein vindt",["Omdat DC01 in het labo de internettoegang voor alle clients regelt","Omdat een client altijd de eerste server in het netwerk als DNS gebruikt","Omdat dit nodig is om een IP-adres van het netwerk te krijgen en te houden"],"Zonder de DNS-records van DC01 vindt CLIENT01 het domein ad.brightlearning.test niet."],
+  ["Welke Windows-editie van een client kan NIET als gewone domeinclient aan een AD-domein worden toegevoegd?","Windows Home",["Windows Pro","Windows Enterprise","Windows Education"],"Controleer de editie via Settings > System > About, onder Windows specifications > Edition."],
+  ["Waarom maak je een snapshot van de virtuele machines voor je belangrijke wijzigingen uitvoert?","Om terug te kunnen naar een gekende toestand als de configuratie mislukt",["Om de virtuele machines sneller te laten starten bij elke herstart","Om de licentie van de besturingssysteemversie automatisch te verlengen","Om het wachtwoord van de beheerder snel te kunnen resetten"],"Geef snapshots een betekenisvolle naam, bijvoorbeeld 'Voor installatie AD DS' of 'Voor domain join'."],
+ ]},
+
+ { title:"AD · AD DS, forest, domein en domain controller", qs:[
+  ["Wat is Active Directory Domain Services (AD DS)?","De directorydienst van Windows Server die netwerkobjecten centraal opslaat",["Een DNS-server die interne hostnamen omzet naar IP-adressen voor clients","Een back-upprogramma dat gegevens van Windows-servers kopieert naar schijf","Een firewall die het verkeer van en naar het domein filtert en logt"],"AD DS bewaart objecten en hun attributen in een gestructureerde directory en levert de functies om die te gebruiken."],
+  ["Welke vier kernfuncties heeft AD DS?","Opslaan, vinden, beveiligen en beheren",["Kopiëren, verplaatsen, verwijderen en herstellen","Authenticeren, versleutelen, comprimeren en archiveren","Installeren, updaten, herstarten en afsluiten"],"AD DS slaat objecten op, maakt ze doorzoekbaar, ondersteunt aanmelding en toegangscontrole en laat beheerders centraal beleid toepassen."],
+  ["Een gebruiker 'Sara Peeters' heeft als eigenschappen een afdeling en een aanmeldingsnaam. Wat zijn die eigenschappen in AD-termen?","Attributen van het gebruikersobject",["Aparte objecten in het domein","Containers voor andere objecten","Domeinen binnen het forest"],"Objecten worden beschreven met attributen. Het objecttype bepaalt welke attributen beschikbaar zijn."],
+  ["Wat is de juiste hiërarchie van groot naar klein in AD?","Forest → domein → Organizational Unit → object",["Domein → forest → object → Organizational Unit","Object → Organizational Unit → domein → forest","Forest → Organizational Unit → domein → object"],"Onthoud de basisstructuur: forest, domein, OU, object."],
+  ["Wat is een forest?","De hoogste logische structuur in AD DS, met domeinen die schema delen",["Een verzameling fysieke servers die samen de domeincontrollers vormen","Een soort Organizational Unit waarin gebruikers en computers staan","Een extra domain controller die enkel voor back-ups gebruikt wordt"],"Een forest is een logische structuur en geen verzameling servers. Eén forest kan door meerdere DC's op meerdere locaties aangeboden worden."],
+  ["Wat bepaalt het schema van een forest?","Welke objectklassen en attributen in de directory kunnen bestaan",["Welke gebruikers zich op de domain controllers mogen aanmelden","Welke IP-adressen de clients in het domein mogen gebruiken","Welke GPO's op een bepaalde OU van toepassing zijn"],"Domeinen in hetzelfde forest delen een gemeenschappelijk schema en een gemeenschappelijke configuratie."],
+  ["Wat is een domain controller (DC)?","Een server met AD DS voor een domein die een kopie van de directory bewaart",["Elke Windows-computer die lid is van het domein en er bij aangemeld is","De administrator-account die alle objecten in het domein kan beheren","Een DNS-record dat de naam en structuur van het domein beschrijft"],"Een server wordt pas domain controller nadat AD DS geïnstalleerd en de server gepromoveerd is."],
+  ["Wat is het verschil tussen ad.brightlearning.test, DC01 en dc01.ad.brightlearning.test?","Domeinnaam, computernaam van de server en volledige DNS-naam van die server",["Alle drie zijn verschillende namen voor het domein zelf, in andere notatie","Domeinnaam, forestnaam en de naam van een Organizational Unit in het domein","Servernaam, domeinnaam en de aanmeldingsnaam van een gebruiker in het domein"],"Een domeinnaam is niet hetzelfde als een servernaam."],
+  ["Waarom gebruikt een productieomgeving meestal meerdere domain controllers?","Voor beschikbaarheid, replicatie en onderhoud zonder volledige uitval",["Omdat één enkele DC maar één gebruiker tegelijk kan bedienen in het domein","Omdat elk domein volgens de regels exact twee DC's moet hebben, niet meer","Om DNS overbodig te maken in de omgeving van het domein en de clients"],"In het labo gebruiken we één DC voor de eenvoud. In productie is één enkele DC een risico."],
+  ["Waarom vervangt replicatie tussen domain controllers geen back-up?","Omdat replicatie ook een foute wijziging of verwijdering doorgeeft aan andere DC's",["Omdat replicatie enkel werkt voor DNS-gegevens en niet voor accounts","Omdat replicatie geen wachtwoorden kan kopiëren naar andere servers","Omdat replicatie enkel 's nachts uitgevoerd wordt tussen de domain controllers"],"Meerdere DC's verhogen de beschikbaarheid, maar je hebt nog steeds een goede back-up- en herstelstrategie nodig."],
+  ["Wat doet de Global Catalog?","Helpt objecten in het hele forest terug te vinden",["Bewaart alle wachtwoorden van het forest op één plaats","Verdeelt IP-adressen over de clients in alle domeinen","Past Group Policy automatisch toe op alle domeinen"],"De Global Catalog biedt forestbrede zoekmogelijkheden. De eerste DC van een nieuw forest is automatisch Global Catalog."],
+ ]},
+
+ { title:"AD · Authenticatie, autorisatie en DNS", qs:[
+  ["Welke vraag beantwoordt authenticatie?","Wie ben je?",["Wat mag je doen?","Waar bevind je je?","Wanneer ben je aangemeld?"],"Authenticatie stelt de identiteit vast, bijvoorbeeld via een wachtwoord."],
+  ["Welke vraag beantwoordt autorisatie?","Wat mag je doen?",["Wie ben je?","Welk wachtwoord heb je?","Op welke computer ben je aangemeld?"],"Autorisatie bepaalt wat een geauthenticeerde gebruiker mag doen, onder meer op basis van groepslidmaatschap en machtigingen."],
+  ["Youssef meldt zich aan, maar kan de map Personeelszaken niet openen. Waar gaat het om?","Een autorisatieprobleem",["Een authenticatieprobleem","Een DNS-probleem","Een licentieprobleem"],"De aanmelding (authenticatie) slaagde, de toegang tot de resource (autorisatie) niet."],
+  ["Sara voert een verkeerd wachtwoord in en kan zich niet aanmelden. Waar gaat het om?","Een authenticatieprobleem",["Een autorisatieprobleem","Een NTFS-probleem","Een Group Policy-probleem"],"Het systeem kan haar identiteit niet bevestigen."],
+  ["Geeft een geslaagde authenticatie automatisch toegang tot elke resource?","Nee, daarvoor zijn ook de juiste machtigingen nodig",["Ja, een geldige aanmelding volstaat voor toegang tot alles","Ja, maar alleen voor accounts met beheerdersrechten","Alleen als de gebruiker lid is van de groep Domain Users"],"Beschrijf bij troubleshooting eerst nauwkeurig of de aanmelding of de toegang mislukt."],
+  ["Waarom is DNS essentieel voor Active Directory?","Clients gebruiken DNS om domain controllers en domeindiensten te vinden",["DNS bewaart de gebruikersaccounts van het domein in zijn eigen zones","DNS versleutelt het volledige verkeer dat binnen het domein loopt","DNS vervangt Kerberos als authenticatieprotocol voor het hele domein"],"Een verkeerde DNS-configuratie is een van de meest voorkomende oorzaken van problemen bij domain join, aanmelding en Group Policy."],
+  ["CLIENT01 kan 192.168.50.10 pingen maar vindt het domein niet. Wat bewijst de geslaagde ping?","Alleen IP-bereikbaarheid, niet dat DNS of AD correct werken",["Dat de DNS-configuratie van de client correct is ingesteld","Dat de domain join daarna zeker zal slagen zonder fouten","Dat het domein ad.brightlearning.test effectief bestaat"],"IP-bereikbaarheid alleen bewijst niet dat DNS of Active Directory correct werkt."],
+  ["Wat koppelt een A-record?","Een hostnaam aan een IPv4-adres",["Een dienst aan de server die ze aanbiedt","Een gebruiker aan een groep waarin hij zit","Een domein aan het forest waartoe het hoort"],"Een A-record vertaalt dc01.ad.brightlearning.test naar 192.168.50.10."],
+  ["Welk DNS-recordtype helpt een client ontdekken welke server een bepaalde dienst (zoals LDAP) aanbiedt?","SRV-record",["A-record","MX-record","PTR-record"],"Een SRV-record geeft aan welke server een specifieke dienst aanbiedt, bijvoorbeeld _ldap._tcp.dc._msdcs."],
+  ["Met welk commando test je het SRV-record van de domain controller?","nslookup -type=SRV _ldap._tcp.dc._msdcs.ad.brightlearning.test",["ping -type=SRV _ldap._tcp.dc._msdcs.ad.brightlearning.test","ipconfig /srv _ldap._tcp.dc._msdcs.ad.brightlearning.test","nltest /srv _ldap._tcp.dc._msdcs.ad.brightlearning.test"],"nslookup vraagt DNS-informatie op en wijzigt niets aan de configuratie."],
+  ["Welk commando toont de ingestelde DNS-server zonder de configuratie te wijzigen?","ipconfig /all",["ipconfig /release","ipconfig /flushdns","netsh interface reset"],"ipconfig /all toont onder meer computernaam, IPv4-adres, subnetmasker en DNS-server."],
+ ]},
+
+ { title:"AD · Een domain controller promoveren", qs:[
+  ["In welke twee stappen maak je van een server een domain controller?","De rol AD DS installeren en de server promoveren",["Windows opnieuw installeren en een domeinnaam kiezen","DNS installeren en een gebruiker aanmaken","Een snapshot maken en de server hernoemen"],"Een server met alleen de rol AD DS geïnstalleerd is nog geen domain controller."],
+  ["Met welk PowerShell-commando installeer je de rol AD DS?","Install-WindowsFeature AD-Domain-Services -IncludeManagementTools",["Add-ADDomain -Role DomainController -IncludeManagementTools","Install-ADDSForest -Role Install -IncludeManagementTools","Enable-WindowsFeature ActiveDirectory -IncludeManagementTools"],"Daarna promoveer je de server, bijvoorbeeld met Install-ADDSForest."],
+  ["Welk commando maakt een nieuw forest met deze server als eerste domain controller?","Install-ADDSForest",["New-ADDomain","Add-ADForest","Install-ADDSDomainController"],"Install-ADDSForest komt overeen met de wizardoptie 'Add a new forest'."],
+  ["Welke parameter van Install-ADDSForest komt overeen met het vinkje 'DNS server' in de wizard?","-InstallDns",["-EnableDns","-DnsServer","-NetbiosDns"],"De wizard en Install-ADDSForest doen hetzelfde. Met 'View script' zie je het verband."],
+  ["Waarvoor dient het DSRM-wachtwoord?","Voor herstel van Active Directory (Directory Services Restore Mode)",["Voor de dagelijkse aanmelding van gewone gebruikers in het domein","Voor het koppelen van clients aan het domein tijdens de join","Voor het beheer van de DNS-zones op de domain controller zelf"],"Bewaar het DSRM-wachtwoord naast het wachtwoord van AD\\Administrator."],
+  ["Met welke account meld je aan na de promotie van de eerste domain controller?","AD\\Administrator (de lokale Administrator wordt de domeinversie)",["Een nieuwe account Admin01 die zonder wachtwoord kan aanmelden","De gastaccount van het domein met enkel beperkte rechten","De DSRM-account die enkel voor herstel van de directory dient"],"De lokale Administrator wordt AD\\Administrator met hetzelfde wachtwoord."],
+  ["Waarom gebruikt een server die DC wordt zichzelf als DNS-server?","Omdat de server zelf de DNS-zones van het domein gaat aanbieden",["Omdat een domain controller geen eigen netwerkverbinding heeft","Omdat dit verplicht wordt door de DHCP-server van het netwerk","Omdat clients anders het IP-adres van de server niet kunnen pingen"],"De eerste DC maakt het forest, het domein en de DNS-zone aan."],
+  ["Waarom is de optie Global Catalog grijs bij de eerste DC van een nieuw forest?","Omdat de eerste DC in een nieuw forest altijd een Global Catalog moet zijn",["Omdat de Global Catalog niet meer bestaat in moderne Windows Server","Omdat DNS op de server nog niet geïnstalleerd en actief is","Omdat dat enkel op een tweede DC van het domein ingesteld kan worden"],"De eerste domain controller is automatisch Global Catalog."],
+  ["Hoe controleer je met PowerShell of DC01 een Global Catalog is?","Get-ADDomainController: IsGlobalCatalog = True",["Get-ADDomain: IsGlobalCatalog = True in de uitvoer","Get-DnsServerZone: GlobalCatalog = True in de uitvoer","whoami /gc toont of de server Global Catalog is"],"Get-ADDomain toont onder meer DNSRoot en NetBIOSName; Get-ADDomainController toont de DC-eigenschappen."],
+  ["Welke twee DNS-zones verwacht je na de promotie in Forward Lookup Zones?","ad.brightlearning.test en _msdcs.ad.brightlearning.test",["brightlearning.test en ad.local","ad.brightlearning.test en reverse.brightlearning.test","_tcp.ad.brightlearning.test en _udp.ad.brightlearning.test"],"Get-DnsServerZone toont beide zones."],
+ ]},
+
+ { title:"AD · Objecten en gebruikersaccounts", qs:[
+  ["Welke standaardlocatie bevat het computerobject van DC01?","De OU Domain Controllers",["De container Computers","De container Users","De OU Servers"],"Domain Controllers is een standaard-OU voor de computerobjecten van domain controllers."],
+  ["Waar komt een gewone nieuwe computeraccount standaard terecht?","In de container Computers",["In de OU Domain Controllers","In de container Users","Rechtstreeks in een OU Clients"],"Users en Computers zijn standaardcontainers, geen gewone Organizational Units."],
+  ["Wat is het verschil tussen de container Users en een OU?","Users is een standaardcontainer zonder GPO-koppeling; een OU is een beheereenheid",["Er is geen enkel verschil tussen beide, het zijn synoniemen voor hetzelfde","Een container is hiërarchisch groter dan een Organizational Unit in AD","Users bevat enkel computeraccounts en geen enkele gebruikersaccount"],"Eigen OU's gebruik je voor logisch beheer, delegatie en Group Policy."],
+  ["Is CLIENT01 een attribuut, object of container?","Een object (een computerobject)",["Een attribuut van een gebruikersobject","Een container voor andere objecten","Een domein binnen het forest"],"Gebruikers, computers, groepen en OU's zijn objecttypes."],
+  ["Staat de OU-locatie van een gebruiker gelijk aan zijn groepslidmaatschap?","Nee, OU-locatie en groepslidmaatschap zijn twee afzonderlijke zaken",["Ja, een gebruiker is automatisch lid van de groep van zijn OU","Ja, maar enkel voor gebruikers die Domain Admin zijn in het domein","Enkel bij een geneste OU-structuur van meerdere niveaus diep"],"Een gebruiker kan in één OU staan en tegelijk lid zijn van meerdere groepen."],
+  ["Welke aanmeldingsnaamconventie gebruikt het leerpad voor domeingebruikers?","voornaam.familienaam",["Enkel de voornaam","Het personeelsnummer","Willekeurige afkortingen"],"Een consistente naamgeving maakt beheer en troubleshooting eenvoudiger."],
+  ["Wat is de volledige UPN van gebruiker Sara Peeters in het domein ad.brightlearning.test?","sara.peeters@ad.brightlearning.test",["AD\\Sara Peeters","sara.peeters.ad.brightlearning.test","sara@brightlearning"],"UPN = User Principal Name: aanmeldingsnaam + @ + domeinnaam."],
+  ["Waarom is 'User must change password at next logon' geschikt voor een nieuwe medewerker?","Zo kiest de medewerker zelf een wachtwoord dat de beheerder niet kent",["Zo vervalt het account van de nieuwe medewerker na één dag","Zo wordt het account meteen vergrendeld tot een beheerder het ontgrendelt","Zo krijgt de gebruiker bij de eerste aanmelding automatisch beheerrechten"],"De beheerder geeft een tijdelijk wachtwoord, de gebruiker wijzigt het bij de eerste aanmelding."],
+  ["Waarom is 'Password never expires' meestal geen goede standaardkeuze voor een gewone gebruiker?","Het verzwakt de wachtwoordhygiëne; hoort bij uitzonderingen zoals serviceaccounts",["Omdat de account dan niet meer correct zou kunnen werken in het domein","Omdat die optie alleen op servers en niet op clients ingesteld kan worden","Omdat de optie de OU van de gebruiker automatisch laat veranderen"],"Gebruik het voor uitzonderingen, niet als standaard."],
+  ["Waarom controleer je een gebruiker altijd na het afronden van de wizard?","Om locatie, eigenschappen en accountstatus te verifiëren",["Omdat de wizard bij elk account zeker een fout maakt","Omdat het account anders na verloop van tijd vervalt","Omdat het DNS-record van het account anders ontbreekt"],"Controleer het werkelijke resultaat, niet alleen of de wizard klaar is."],
+  ["Waarom selecteer je eerst een container of OU voor je New > User kiest?","Omdat je het object bewust op de juiste locatie wilt aanmaken",["Omdat die selectie de gebruikersnaam van het account bepaalt","Omdat de wizard anders niet kan starten in de console","Omdat de OU het wachtwoord van de gebruiker instelt"],"Kies eerst bewust de container of OU waarin je het object aanmaakt."],
+ ]},
+
+ { title:"AD · Accountlevenscyclus en security groups", qs:[
+  ["Welke drie fasen onderscheidt het leerpad in de levenscyclus van een account?","Joiner, mover en leaver",["Create, update en delete","Install, configure en remove","Login, session en logout"],"Elke fase (start, functiewijziging, vertrek) vraagt andere beheeracties."],
+  ["Waarom schakel je een account van een vertrekkende medewerker meestal eerst uit in plaats van het meteen te verwijderen?","Uitschakelen blokkeert toegang maar behoudt het object voor afhankelijkheden",["Omdat verwijderen van accounts in Active Directory niet mogelijk is","Omdat een uitgeschakelde account sneller werkt dan een actieve account","Omdat verwijderen van de account ook de hele OU mee verwijdert"],"Bij vertrek blokkeer je eerst de toegang en handel je daarna afhankelijkheden en gegevens af."],
+  ["Wanneer gebruik je een password reset in plaats van een wachtwoordwijziging?","Wanneer de gebruiker het oude wachtwoord niet kent en een beheerder een nieuw instelt",["Wanneer de gebruiker zelf het oude wachtwoord nog kent en wil wijzigen","Wanneer de account verwijderd wordt uit het domein door de beheerder","Wanneer de gebruiker na een functiewijziging van OU verandert in het domein"],"Een reset wordt door een bevoegde beheerder uitgevoerd."],
+  ["Wat moet er gebeuren bij een functiewijziging (mover)?","Oude rechten verwijderen en nieuwe rechten gericht toevoegen",["Een nieuwe account aanmaken en de oude gewoon laten staan","Enkel de naam van de account aanpassen aan de nieuwe functie","De account tijdelijk uitschakelen tot de wijziging voltooid is"],"Anders ontstaat 'rechtenstapeling' wanneer iemand na een functiewijziging oude toegang behoudt."],
+  ["Waarom is toegang toekennen aan een security group beter dan aan vijf losse gebruikers?","Het blijft overzichtelijk: je beheert lidmaatschap, niet elke machtiging apart",["Groepen verwerken toegangsaanvragen sneller dan losse gebruikers dat doen","Gebruikers kunnen in Windows geen machtigingen rechtstreeks krijgen toegewezen","Groepen verbruiken geen opslagruimte, in tegenstelling tot gebruikers"],"Je kent de toegang één keer toe aan de groep en beheert wie lid is."],
+  ["Welk groepstype gebruik je om toegang tot een gedeelde map te beheren?","Security group",["Distribution group","Contactgroep","Mailgroep"],"Distribution groups zijn bedoeld voor e-maildistributie, niet voor beveiligingsmachtigingen."],
+  ["Welke betekenis hebben de letters in AGDLP?","Accounts, Global groups, Domain Local groups, Permissions",["Administrators, Groups, Domains, Local policies, Permissions","Access, Group, Delegation, Logon, Profile, Password","Account, Group, Directory, Login, Password, Policy"],"Gebruikers (A) in een globale groep (G) per rol, die in een domeinlokale groep (DL) per resource, die de machtiging (P) krijgt."],
+  ["Welk groepsbereik past bij een groep die medewerkers van Opleiding uit het eigen domein verzamelt (zoals GG_Opleiding)?","Global",["Domain Local","Universal","Local"],"Global groups stellen doorgaans rollen of afdelingen voor."],
+  ["Wat stelt een Domain Local group (zoals DL_Lesmateriaal_Modify) doorgaans voor?","Toegang tot een resource op een bepaald niveau",["Een afdeling of functie in de organisatie","Een e-maildistributielijst voor medewerkers","Een computer die lid is van het domein"],"Domain Local groups stellen doorgaans toegang tot een resource voor."],
+  ["Wat is het verschil tussen het tabblad Members en Member Of van een groep of gebruiker?","Members: wie lid is van de groep; Member Of: groepen waarvan het object lid is",["Er is geen verschil, beide tabbladen tonen dezelfde ledenlijst van de groep","Members toont computers, Member Of toont enkel gebruikersaccounts in AD","Members toont de rechten, Member Of toont de OU's waarin het object staat"],"Controleer groepslidmaatschap vanuit beide richtingen."],
+  ["Geeft lidmaatschap van GG_Opleiding automatisch toegang tot een map?","Nee, de groep moet ook een machtiging op de resource krijgen",["Ja, het lidmaatschap alleen geeft altijd meteen toegang tot de map","Ja, maar enkel leestoegang tot de inhoud van de map","Ja, maar pas na een herstart van de fileserver zelf"],"Groepslidmaatschap verleent pas toegang wanneer een machtiging aan een relevante security group gekoppeld is."],
+ ]},
+
+ { title:"AD · Effectieve toegang en tokens", qs:[
+  ["Wat is effectieve toegang?","Het eindresultaat van alle toepasselijke toegangsregels voor een gebruiker",["De machtiging die als eerste in de ACL van de resource staat vermeld","De toegang die de eigenaar van de resource automatisch heeft gekregen","De toegang die uitsluitend via groepslidmaatschap tot stand kan komen"],"Windows beoordeelt de combinatie van identiteit, groepslidmaatschappen en toegangsregels."],
+  ["Sara is lid van GG_Opleiding, en GG_Opleiding is lid van DL_Lesmateriaal_Modify. Hoe heet Sara's lidmaatschap van DL_Lesmateriaal_Modify?","Indirect lidmaatschap (via een geneste groep)",["Direct lidmaatschap van de domeinlokale groep","Geen lidmaatschap van de domeinlokale groep","Tijdelijk lidmaatschap tot de volgende aanmelding"],"Een gebruiker kan direct of via geneste groepen lid zijn."],
+  ["Wat bevat het access token van een aangemelde gebruiker onder meer?","Identiteit en groepslidmaatschappen die bij autorisatie gebruikt worden",["Het wachtwoord van de gebruiker in leesbare tekst, voor hergebruik","De volledige inhoud van de directory van het domein, voor snelle opzoekingen","Alle GPO's die op het domein van toepassing zijn, in volgorde"],"Het access token bevat beveiligingsinformatie die bij autorisatie wordt gebruikt."],
+  ["Waarom kan een gebruiker na een groepswijziging opnieuw moeten aanmelden?","Omdat het gewijzigde lidmaatschap pas in een nieuw token komt",["Omdat het wachtwoord van de gebruiker dan automatisch vervalt","Omdat de OU van de gebruikersaccount daardoor van plaats verandert","Omdat de domain controller na een wijziging altijd herstart"],"De bestaande token bevat nog de oude groepsinformatie tot de gebruiker opnieuw aanmeldt."],
+  ["Waarom moet je voorzichtig zijn met een expliciete Deny?","Een Deny kan toegang blokkeren die via een andere groep toegestaan is",["Een Deny geeft de gebruiker automatisch Full Control op de map","Een Deny werkt uitsluitend op bestanden en niet op mappen","Een Deny wordt door Windows bij toegangscontrole nooit toegepast"],"Gebruik Deny alleen als een expliciete blokkering echt nodig is."],
+  ["Sara heeft onverwacht toegang. Welke twee plaatsen controleer je minimaal?","Haar groepslidmaatschappen (ook geneste) en de ACL van de resource",["De DNS-zone van het domein en het IP-adres van de client waarop ze werkt","De OU van de domain controller en de naam van het forest van het domein","De Windows-editie van de client en de laatste VM-snapshot van de server"],"Kijk verder dan één afzonderlijke groep en onderzoek het probleem systematisch."],
+  ["Welke indeling hoort bij de AGDLP-keten uit de praktijkopdracht?","Gebruiker → GG_Opleiding → DL_Lesmateriaal_Modify → machtiging op resource",["Gebruiker → DL_Lesmateriaal_Modify → GG_Opleiding → machtiging op resource","GG_Opleiding → gebruiker → machtiging op resource → DL_Lesmateriaal_Modify","Gebruiker → OU → GPO → machtiging op de resource"],"Een globale groep per rol wordt lid van een domeinlokale groep per resource en toegangsniveau."],
+  ["Waarom heeft Youssef in de praktijkopdracht Read-toegang zonder zelf in DL_Lesmateriaal_Read te staan?","Hij zit in GG_Administratie, en die groep is lid van DL_Lesmateriaal_Read",["Omdat hij Domain Admin is en dus overal leestoegang heeft in het domein","Omdat Read standaard voor alle gebruikers van het domein geldt op elke map","Omdat zijn account in de OU Administratie van het domein staat"],"Indirect lidmaatschap via een geneste groep geeft dezelfde toegang."],
+  ["Waarom is toegang via een geneste groep moeilijker zichtbaar?","Omdat het lidmaatschap niet rechtstreeks in de ledenlijst van de resourcegroep staat",["Omdat geneste groepen in de console standaard verborgen worden voor beheerders","Omdat de ACL geneste groepen bij toegangscontrole volledig negeert en overslaat","Omdat de gebruiker bij geneste groepen geen enkel access token krijgt"],"Gebruik tools die recursief lidmaatschap tonen om de volledige keten te zien."],
+ ]},
+
+ { title:"AD · OU's en delegatie", qs:[
+  ["Waarvoor worden Organizational Units vooral gebruikt?","Objecten organiseren voor beheer en beleid, delegatie en Group Policy",["Toegang tot bestanden en mappen op de fileserver regelen per gebruiker","DNS-records en zones van het domein veilig opslaan en repliceren","Wachtwoorden van gebruikers versleuteld bewaren in de directory van het domein"],"Een OU is een beheermodel, geen digitaal organigram."],
+  ["Is een OU een vervanging voor een security group?","Nee, groepen regelen toegang; een OU geeft geen toegang tot resources",["Ja, een OU geeft toegang aan al haar leden tot elke resource in het domein","Ja, maar enkel voor computeraccounts en niet voor gebruikersaccounts","Ja, maar enkel wanneer de OU's in elkaar genest zijn tot op meerdere niveaus"],"OU's maken gerichte delegatie en Group Policy mogelijk."],
+  ["Moet de OU-structuur het organisatieschema (organigram) volgen?","Nee, ze volgt hoe objecten beheerd en geconfigureerd moeten worden",["Ja, altijd exact en tot op het laatste niveau van de organisatie","Ja, anders kan Group Policy er niet correct op toegepast worden","Enkel bij kleine organisaties met weinig medewerkers en één locatie"],"Een eenvoudige, gedocumenteerde structuur is beter dan veel niveaus zonder duidelijk doel."],
+  ["Welke OU-structuur gebruikt BrightLearning?","Een hoofd-OU BrightLearning met OU's Gebruikers, Computers en Groepen eronder",["Eén aparte OU voor elke afzonderlijke medewerker van de organisatie","Eén aparte OU voor elk IP-subnet dat in het netwerk van het labo gebruikt wordt","Enkel de standaardcontainers, zonder eigen Organizational Units voor beheer"],"Eigen gebruikers, groepen en clientcomputers worden naar die structuur verplaatst."],
+  ["Waar blijft het computerobject van DC01?","In de OU Domain Controllers",["In de OU Computers van BrightLearning","In de OU Gebruikers van BrightLearning","In de standaardcontainer Users"],"Laat ingebouwde objecten en DC01 in hun passende standaardlocatie."],
+  ["Wat verandert er wanneer je Sara naar OU Gebruikers verplaatst?","Haar Distinguished Name (DN) verandert; identiteit en groepen niet",["Haar wachtwoord wordt bij de verplaatsing automatisch gereset door AD","Ze verliest bij de verplaatsing al haar groepslidmaatschappen in het domein","Haar SID verandert omdat ze in een andere OU terechtkomt in het domein"],"Een verplaatsing verandert de DN, maar niet automatisch de identiteit of groepslidmaatschappen."],
+  ["Waarom is 'beschermen tegen onbedoeld verwijderen' op een OU geen back-up?","Het voorkomt enkel per ongeluk verwijderen en herstelt geen gegevens na een fout",["Het maakt automatisch een kopie van de OU op een andere DC in het domein","Het versleutelt de OU en alle objecten die erin staan, ook de ACL's","Het is hetzelfde als replicatie tussen de domain controllers onderling"],"Vertrouw daarnaast op goede back-up- en herstelprocedures."],
+  ["Wat doet de Delegation of Control Wizard?","Een beperkte beheertaak op een afgebakende OU aan een groep toekennen",["Domain Admin-rechten toekennen aan een gebruiker of aan een hele groep","Een nieuw GPO aanmaken en meteen aan een OU koppelen voor beheer","Een forest uitbreiden met een extra domein en een extra domain controller"],"Zo mag bijvoorbeeld de servicedesk wachtwoorden resetten in OU Gebruikers zonder domeinbrede rechten."],
+  ["Waarom delegeer je aan een security group (GG_ServiceDesk) in plaats van rechtstreeks aan een persoon?","Zodat de beheerrol losstaat van één persoon",["Omdat de wizard enkel groepen toelaat","Omdat groepen sneller zijn","Omdat personen geen wachtwoord kunnen resetten"],"Verlaat een medewerker de rol, dan verwijder je hem uit de groep en blijft de delegatie voor de rol intact."],
+  ["Waar wordt een delegatie technisch opgeslagen?","Als ACE's in de ACL van het Active Directory-object",["In een GPO die aan de OU gekoppeld wordt","In een DNS-record van het domein op de DC","In het register van de client van de beheerder"],"Met Advanced Features zie je de Security-tab met principal, type, access, applies to en inheritance."],
+  ["Welk principe volgt een delegatie met 'taak + scope' voor de servicedesk?","Least privilege: precies de nodige rechten, niet meer",["Maximum privilege: zoveel rechten als de beheerder wenst","Role stacking: rollen en rechten steeds verder opstapelen","Open access: iedereen mag alles zolang hij is aangemeld"],"De testaccount mag geen Domain Admin zijn."],
+  ["Waarom test je bij een delegatie ook handelingen die NIET toegestaan mogen zijn?","Een negatieve test bewijst dat niet-toegestane acties geblokkeerd blijven",["Omdat de wizard altijd te veel rechten aan een groep toekent bij de delegatie","Omdat een positieve test op productiesystemen niet mag gebeuren van Microsoft","Om de ACL van het object daarna automatisch te laten herstellen door AD"],"Positieve test: de gewenste taak werkt. Negatieve test: andere acties worden geweigerd."],
+ ]},
+
+ { title:"AD · Domain join en domeinaanmelding", qs:[
+  ["Wat doet de client bij een domain join als eerste stap?","Via DNS een bereikbare domain controller zoeken",["Een nieuw wachtwoord voor Administrator instellen","Alle lokale accounts verwijderen","De domeinnaam hernoemen"],"Een domain join begint met correcte IP-, DNS- en tijdconfiguratie."],
+  ["Wat vertegenwoordigt het computerobject in Active Directory?","Het toestel zelf als lid van het domein",["De gebruiker die zich op het toestel aanmeldt","De domain controller van het domein","De OU Computers van het domein"],"AD maakt of gebruikt een computerobject voor het toestel."],
+  ["Wat is het doel van het machine account password en de secure channel?","Een vertrouwensrelatie tussen client en domein onderhouden",["De gebruiker zonder wachtwoord kunnen aanmelden op de client","De DNS-records van het domein beveiligen tegen ongewenste wijzigingen","Het BIOS van de client beschermen met een eigen beheerwachtwoord"],"Client en computeraccount gebruiken een machinegeheim voor de secure channel."],
+  ["Blijven lokale accounts bestaan na een domain join?","Ja, naast de domeinaccounts",["Nee, ze worden verwijderd","Nee, ze worden omgezet naar domeinaccounts","Alleen de lokale Administrator blijft"],"Je kunt expliciet lokaal aanmelden, bijvoorbeeld met .\\Administrator."],
+  ["Waarom kies je 'local Active Directory domain' in plaats van alleen 'Connect'?","Omdat je de computer aan het on-premises AD-domein wilt toevoegen",["Omdat de optie Connect een Microsoft-account van de gebruiker vereist","Omdat de optie Connect domeinen in het geheel niet kent","Omdat local Active Directory sneller werkt dan een verbinding"],"Gebruik de expliciete optie voor een lokaal Active Directory-domein en de volledige DNS-domeinnaam."],
+  ["Waarom is een herstart nodig na de domain join?","Zodat de client het domeinlid activeert en met een domeinidentiteit aanmeldt",["Omdat Windows na de join opnieuw om een licentiesleutel van het product vraagt","Omdat de domain controller anders automatisch afgesloten wordt door de client","Omdat DNS op de client anders opnieuw geïnstalleerd moet worden door Windows"],"Na de herstart meld je aan met een domeinidentiteit."],
+  ["Welke opdracht controleert de secure channel van een domeinlid?","Test-ComputerSecureChannel -Verbose",["Test-NetConnection -DomainJoin -Verbose","Get-ADSecureChannel -Verbose -Computer","nltest /join /verbose /secure"],"Het resultaat True betekent dat de secure channel werkt."],
+  ["Welk commando toont de domein-SID van de aangemelde gebruiker?","whoami /user",["whoami /upn","whoami /priv","whoami /groups"],"whoami /upn toont de UPN, whoami /groups de groepen in het token, whoami /priv de privileges."],
+  ["Waarom krijgt een domeingebruiker (Sara) een nieuw lokaal profiel op CLIENT01, ook als er al een lokale gebruiker 'sara' bestond?","Omdat het een andere identiteit met een andere SID is",["Omdat het oude profiel beschadigd is","Omdat Windows altijd profielen verwijdert bij een join","Omdat de domeinnaam in de profielmap moet staan"],"Profielmap en identiteit worden via de SID gekoppeld."],
+  ["Wat toont echo %USERPROFILE% voor Sara?","Het pad naar haar profielmap",["Haar wachtwoord in leesbare tekst","De OU waarin haar account staat","De domain controller waarop ze aanmeldde"],"Controleer of er geen melding is over een tijdelijk profiel."],
+  ["Wat is het risico van een tijdelijk profiel?","Wijzigingen en bestanden gaan bij afmelden verloren",["De gebruiker krijgt daardoor automatisch beheerrechten","Het domein wordt daardoor op de client hernoemd","De domain controller wordt daardoor tijdelijk uitgeschakeld"],"Werk niet verder wanneer Windows een tijdelijk profiel meldt."],
+  ["Welk commando toont de huidige Kerberos-tickets van de sessie?","klist",["ticketlist","whoami /kerberos","gpresult /k"],"klist en gpresult /r behoren tot de controles na de aanmelding."],
+ ]},
+
+ { title:"AD · Domain join voorbereiden en troubleshooten", qs:[
+  ["Waarom controleer je de Windows-editie vóór alle andere voorbereidingen?","Edities zoals Home kunnen geen domain join uitvoeren",["Omdat de editie rechtstreeks het IP-adres van de client bepaalt","Omdat de editie de naam van het domein vastlegt in het register","Omdat de editie Pro geen DNS gebruikt bij het zoeken van het domein"],"Gebruik een ondersteunde editie en een unieke computernaam."],
+  ["Wat moet de Preferred DNS van CLIENT01 zijn voor de join?","Het IP-adres van de domain controller (DC01)",["Een publieke DNS-server zoals 8.8.8.8 van Google","Het eigen IP-adres van de client zelf in het netwerk","Het IP-adres van de gateway naar het internet"],"Stel de AD-DNS-server in als Preferred DNS."],
+  ["Wat controleert nltest /dsgetdc:ad.brightlearning.test /force?","Of de client een domain controller kan vinden (DC Locator)",["Of de aangemelde gebruiker beheerder van het domein is","Of de gateway van het netwerk vanaf de client bereikbaar is","Of Group Policy op de client al correct toegepast werd"],"Test zowel gewone naamresolutie als AD-SRV-records en DC-locator."],
+  ["Welk commando toont de tijdstatus van de client?","w32tm /query /status",["time /query /status","ntpstat /query /status","gettime /ad /status"],"Datum, tijd en tijdzone moeten correct zijn; een te groot tijdverschil verstoort Kerberos."],
+  ["Waarom test je een SRV-record en niet alleen dc01.ad.brightlearning.test?","Omdat een client een DC via SRV-records vindt, niet via de hostnaam alleen",["Omdat SRV-records sneller opgezocht worden dan gewone A-records bij DNS","Omdat A-records in moderne Windows-omgevingen niet meer bestaan in DNS","Omdat een ping naar de hostnaam het SRV-record volledig kan vervangen"],"De A-recordtest toont alleen dat een hostnaam vertaald wordt."],
+  ["Wat is de juiste aanpak bij een joinprobleem?","In lagen werken en één variabele per keer wijzigen",["Alles tegelijk aanpassen om sneller een resultaat te krijgen","Meteen een leave-and-rejoin proberen als eerste herstelstap","Het computerobject onmiddellijk uit Active Directory verwijderen"],"Een willekeurige leave-and-rejoin kan bewijs en instellingen verstoren."],
+  ["In welk logbestand vind je de oorspronkelijke joinfout?","Netsetup.log",["Join.log","Dcpromo.log","Gpresult.log"],"Lees gericht rond het tijdstip van de fout."],
+  ["Waarom test je de secure channel vóór je een herstelactie uitvoert?","Om te weten of het probleem echt daar zit voor je iets wijzigt",["Omdat het herstel anders in Windows niet kan uitgevoerd worden","Omdat de test automatisch de OU van het computerobject wijzigt","Omdat de test het logbestand Netsetup.log volledig leegmaakt"],"Test-ComputerSecureChannel -Repair wijzigt de vertrouwensrelatie."],
+  ["Wat bewijst een geslaagde ping niet?","Dat DNS, domeindiensten en AD-locatorrecords correct werken",["Dat het IP-adres van de domain controller bereikbaar is","Dat de computer waarnaar je pingt effectief ingeschakeld is","Dat de netwerkverbinding tussen beide computers werkt"],"Ping kan bovendien door de firewall geblokkeerd worden zonder dat de netwerkconfiguratie fout is."],
+  ["Waarom is een negatieve controle zinvol na een domain join?","Om aan te tonen dat gebruikers geen onbedoelde rechten hebben, bv. lokale admin",["Om de domain join ongedaan te maken als test van de volledige procedure","Om het computerobject uit Active Directory te laten verwijderen na de test","Om de domain controller te herstarten na de join van de client in het domein"],"Controleer bijvoorbeeld met net localgroup Administrators."],
+ ]},
+
+ { title:"AD · Group Policy: basis", qs:[
+  ["Wat is het verschil tussen een GPO en een GPO-link?","Een GPO bevat instellingen; een link bepaalt waar het GPO geldt",["Er is geen enkel verschil tussen een GPO en zijn link","Een link bevat de instellingen, het GPO bepaalt de locatie","Een GPO is voor gebruikers bedoeld, een link voor computers"],"Een niet-gekoppeld GPO heeft nog geen effect."],
+  ["Wat betekent LSDOU?","Local, Site, Domain, Organizational Unit (verwerkingsvolgorde)",["Logon, Security, Domain, Object, User (verwerkingsvolgorde)","Local, Server, Delegation, OU, User (verwerkingsvolgorde)","List, Search, Delete, Output, Update (verwerkingsvolgorde)"],"Beleid wordt in die volgorde toegepast; het wordt geërfd en cumulatief toegepast."],
+  ["Welke AD-locatie bepaalt normaal de toepassing van Computer Configuration?","De OU waarin het computerobject staat",["De OU waarin de aangemelde gebruiker staat","Het domein van de DC","De groep van de gebruiker"],"Computer- en gebruikersbeleid volgen normaal hun eigen AD-objectlocatie."],
+  ["Waarom volgt Sara's gebruikersbeleid OU Gebruikers en niet OU Computers?","Omdat User Configuration de locatie van het gebruikersobject volgt",["Omdat Sara beheerder is van de OU Gebruikers in het domein","Omdat de OU Computers geen GPO's kan ondersteunen of verwerken","Omdat gebruikersbeleid uitsluitend op de domain controller werkt"],"Daarom maak je afzonderlijke GPO's voor computer- en gebruikersinstellingen."],
+  ["Wat is het verschil tussen Enforced en Block Inheritance?","Enforced dwingt een link af; Block Inheritance blokkeert geërfd beleid op een OU",["Beide opties verwijderen het GPO volledig uit het domein en van de OU's","Enforced geldt enkel voor gebruikers, Block Inheritance enkel voor computers","Er is geen verschil, het zijn twee namen voor dezelfde instelling in GPMC"],"Link order, Enforced, Block Inheritance en filtering beïnvloeden het eindresultaat."],
+  ["Waarom koppel je het eerste GPO voor CLIENT01 aan OU Computers en niet aan het domein?","Zodat alleen de bedoelde computers binnen de scope vallen",["Omdat een GPO aan een domein in Windows niet gekoppeld kan worden","Omdat OU's GPO's sneller verwerken dan het volledige domein","Omdat DC01 het GPO anders nooit zou kunnen ontvangen"],"Controleer GPO-status, linkstatus, scope en objectlocatie afzonderlijk."],
+  ["Wat blijft er bestaan wanneer je alleen de GPO-link verwijdert?","Het GPO zelf (zonder scope)",["Niets, het GPO is weg","Alleen de instellingen van het GPO","Het computerobject"],"Een link verwijderen is niet hetzelfde als het GPO-object verwijderen."],
+  ["Welk commando forceert het vernieuwen van het beleid op een client?","gpupdate /force",["gpresult /force","gpreload /all","refresh-policy"],"Sommige instellingen vereisen afmelden of herstarten."],
+  ["Garandeert gpupdate altijd onmiddellijk zichtbaar resultaat?","Nee, sommige instellingen vereisen afmelden, herstarten of extra voorwaarden",["Ja, het resultaat is altijd meteen en volledig zichtbaar voor de gebruiker","Ja, maar enkel voor alle gebruikersinstellingen die in het GPO opgenomen zijn","Enkel wanneer het commando uitgevoerd wordt op de domain controller zelf"],"Controleer het resultaat met gpresult."],
+  ["Waarom is link uitschakelen meestal een veiligere eerste rollback dan het GPO verwijderen?","Het GPO zelf (zonder scope)",["Niets, het GPO is volledig verdwenen","Enkel de instellingen binnen het GPO zelf","Het computerobject waarop de link stond"],"Test en beschrijf de rollback vooraf."],
+ ]},
+
+ { title:"AD · GPO controleren en verdieping", qs:[
+  ["Wat toont gpresult /r?","Het resulterende beleid (Applied en Denied GPO's) voor gebruiker en computer",["Een lijst met alle Organizational Units van het domein en hun GPO-koppelingen","De wachtwoorden van alle gebruikers in het domein, in leesbare vorm","De volledige IP-configuratie van de client en de domain controller samen"],"Gebruik /scope computer of /scope user om afzonderlijk te bekijken."],
+  ["Welk commando maakt een HTML-rapport van het resultaat?","gpresult /h C:\\Temp\\gpresult-client01.html /f",["gpresult /html C:\\Temp\\gpresult-client01.html /f","gpupdate /report C:\\Temp\\gpresult-client01.html /f","Get-GPOReport -All C:\\Temp\\gpresult-client01.html"],"Het HTML-rapport is handig voor documentatie en bewijs."],
+  ["Wat is RSoP?","Resultant Set of Policy: het resulterende beleid voor een gebruiker en computer",["Remote Security of Policy: beveiligingsbeleid dat op afstand beheerd wordt","Resource Scope of Permissions: het bereik van een toegangsrecht op een map","Registry Settings of Profiles: registerinstellingen die bij een profiel horen"],"Gebruik gpresult voor snelle lokale controle en Group Policy Results voor verwerkte gegevens."],
+  ["Wat is het verschil tussen Group Policy Results en Group Policy Modeling?","Results toont wat werkelijk verwerkt werd; Modeling simuleert een andere situatie",["Results simuleert een toekomstige situatie, Modeling meet de werkelijkheid","Beide doen precies hetzelfde, het zijn twee namen voor één en dezelfde tool","Results werkt enkel op de domain controller, Modeling enkel op de clients"],"Gebruik Modeling om te plannen en Results of gpresult om de werkelijkheid te bewijzen."],
+  ["Waarom is een Denied GPO niet automatisch een probleem?","Omdat het GPO bewust buiten de scope kan vallen, bv. door filtering",["Omdat Denied hetzelfde betekent als Applied in de uitvoer van gpresult","Omdat Denied GPO's door Windows toch gewoon toegepast worden op de client","Omdat een Denied-melding in de praktijk bijna nooit voor komt bij beheer"],"Lees altijd de reden waarom een GPO toegepast of geweigerd werd."],
+  ["Waarom is een correcte GPO-link geen bewijs van succesvolle clientverwerking?","De client moet het GPO ook effectief verwerken; controleer met gpresult en logs",["Een link werkt in een domein nooit zonder extra instellingen op de client","De link bepaalt het wachtwoord waarmee het GPO door de client verwerkt wordt","Een link vervangt in alle gevallen het commando gpupdate op de client zelf"],"Gebruik het GroupPolicy Operational-logboek en de Activity ID voor diepere foutanalyse."],
+  ["Welke twee machtigingen zijn nodig om een GPO via Security Filtering toe te passen?","Read en Apply Group Policy",["Write en Delete (beide toestaan)","Modify en Full Control (beide toestaan)","Read en Execute (beide toestaan)"],"Security Filtering beperkt de toepassing, maar vervangt de gewone linkscope niet."],
+  ["Wanneer is WMI-filtering een betere keuze dan een security group?","Wanneer je op technische eigenschappen van de computer selecteert, bv. de OS-versie",["Wanneer je wilt selecteren op de gebruikersnaam van de aangemelde persoon","Wanneer je het GPO in zijn geheel wilt verwijderen uit het hele domein","Wanneer je in het domein geen enkele OU hebt aangemaakt voor het beheer"],"WMI-filters hebben wel een verwerkingskost."],
+  ["Waarvoor dient loopback processing?","Gebruikersbeleid laten afhangen van de computer waarop iemand aanmeldt",["Computerbeleid laten afhangen van de gebruiker die op de computer aanmeldt","Het beleid automatisch laten verwijderen na elke aanmelding van een gebruiker","De DNS-records van het domein beschermen tegen ongewenste wijzigingen"],"Vooral geschikt voor speciale computers zoals lokalen of kiosken."],
+  ["Wat is het verschil tussen loopback Merge en Replace?","Merge vult gebruikersbeleid aan; Replace vervangt het gewone gebruikerspad",["Merge vervangt gebruikersbeleid, Replace vult het gewone beleid verder aan","Merge geldt voor Organizational Units, Replace enkel voor sites en domeinen","Er is geen verschil, beide opties geven precies hetzelfde resultaat bij verwerking"],"Kies bewust op basis van het gewenste resultaat."],
+ ]},
+
+ /* ================= FS ================= */
+ { title:"FS · Lokale toegang, SMB en UNC", qs:[
+  ["Wat is SMB?","Het netwerkprotocol waarmee Windows bestanden, mappen en printers deelt",["Een versleutelingsalgoritme dat gegevens op schijven en volumes beschermt","Een DNS-recordtype waarmee clients diensten op het netwerk kunnen vinden","Een back-upformaat van NTFS voor het herstel van volledige volumes"],"Een SMB-client vraagt toegang tot een resource die door een SMB-server aangeboden wordt."],
+  ["Welke TCP-poort gebruikt direct gehost SMB-verkeer?","445",["139","3389","135"],"Test de bereikbaarheid met Test-NetConnection FS01 -Port 445."],
+  ["Wat is een UNC-pad?","Een netwerkpad naar een share, bv. \\\\FS01\\Finance",["Een lokaal pad naar een map, bv. D:\\Shares\\Finance","Een DNS-record dat een servernaam aan een IP-adres koppelt","Een stationsletter die aan een netwerkmap gekoppeld wordt"],"Een UNC-pad bestaat uit \\\\servernaam\\sharenaam."],
+  ["Een beheerder kan op FS01 naar D:\\Shares\\Finance, maar \\\\FS01\\Finance werkt niet vanaf een client. Wat is een mogelijke oorzaak?","Ontbrekende share, foute sharenaam, netwerk-/firewallprobleem of te weinig sharemachtigingen",["De NTFS-machtigingen op de lokale map zijn zeker verkeerd ingesteld door de beheerder","De lokale map D:\\Shares\\Finance bestaat in werkelijkheid niet meer op de server","De gebruiker heeft geen domeinaccount en kan daardoor nooit met de share verbinden"],"Een lokale map wordt niet automatisch via het netwerk beschikbaar."],
+  ["Welke machtigingen gelden bij lokale toegang op de server?","Alleen de NTFS-machtigingen",["Alleen de sharemachtigingen","Share- én NTFS-machtigingen","Alleen de eigenaar"],"Bij toegang via SMB gelden zowel de share- als de NTFS-machtigingen."],
+  ["Maakt een share een kopie van de bestanden?","Nee, ze biedt een netwerktoegangspunt naar de lokale map",["Ja, een volledige kopie van alle bestanden op de client","Ja, een kopie van de bestanden in het register van Windows","Ja, maar enkel van de mapnamen en niet van de inhoud"],"D:\\Shares\\Finance en \\\\FS01\\Finance kunnen naar dezelfde gegevens verwijzen."],
+  ["Station F: werkt niet, maar \\\\FS01\\Finance wel. Wat is de waarschijnlijke oorzaak?","De stationskoppeling zelf, niet de share- of NTFS-machtigingen",["De NTFS-machtigingen op de map die via de share gedeeld wordt","De sharemachtigingen die op de share zelf ingesteld staan door de beheerder","De DNS-instellingen van de domain controller van het domein"],"Een netwerkstation verandert de onderliggende beveiliging niet."],
+  ["Welk authenticatieprotocol wordt in een AD-domein bij voorkeur gebruikt voor SMB?","Kerberos",["Telnet","Basic authentication","LM-hash"],"Wanneer Kerberos niet toepasbaar is, kan Windows in bepaalde situaties NTLM gebruiken."],
+  ["Welke SMB-versie is verouderd en hoort niet ingeschakeld te worden als algemene compatibiliteitsoplossing?","SMB 1",["SMB 2","SMB 3","SMB 3.1.1"],"Moderne Windows-systemen gebruiken SMB 2.x of 3.x. SMB 3 biedt onder meer signing en encryption."],
+  ["Welk commando toont de actieve SMB-clientverbinding met onder meer UserName en Dialect?","Get-SmbConnection",["Get-SmbShare","Get-SmbOpenFile","Get-NetTCPConnection"],"Get-SmbConnection toont onder welke identiteit en met welk dialect de client verbonden is."],
+  ["Welk commando toont de sharemachtigingen van één share?","Get-SmbShareAccess -Name Finance",["Get-SmbShare -Name Finance -Access","icacls \\\\FS01\\Finance /shareaccess","Get-Acl -Path \\\\FS01\\Finance -Share"],"Get-SmbShare toont of de share bestaat en naar welk lokaal pad ze verwijst."],
+  ["Een geslaagde DNS-naamomzetting naar FS01 bewijst wat?","Alleen dat een adres gevonden werd, niet dat SMB bereikbaar is of de share bestaat",["Dat de share op de server effectief bestaat en via het netwerk bereikbaar is","Dat de gebruiker toegang heeft tot de gedeelde map op de fileserver","Dat poort 445 op de fileserver open staat voor inkomende verbindingen"],"Iedere test controleert slechts één laag."],
+ ]},
+
+ { title:"FS · Sharemachtigingen", qs:[
+  ["Welke drie sharemachtigingen bestaan er?","Read, Change en Full Control",["Read, Write en Execute","Read, Modify en Delete","List, Read en Owner"],"Sharemachtigingen zijn relatief eenvoudig; de uitdaging is ze correct te combineren met groepen en NTFS."],
+  ["Wanneer worden sharemachtigingen toegepast?","Alleen wanneer de gegevens via de SMB-share benaderd worden",["Bij elke toegang tot de gegevens, ook lokaal op de server","Alleen bij toegang rechtstreeks op de server zelf, lokaal","Enkel voor gebruikers met beheerdersrechten op de server"],"Een lokale test op D:\\Shares\\Finance valideert de sharemachtigingen dus niet."],
+  ["Welke sharemachtiging past doorgaans bij gewone medewerkers die inhoud moeten beheren?","Change",["Full Control","Read","Deny"],"Change geeft niet automatisch het recht om sharemachtigingen te beheren."],
+  ["Wat voegt Full Control toe aan Change?","Het beheer van de sharemachtigingen",["Het recht om de server uit te schakelen","Het overnemen van de DC","Toegang tot andere shares"],"Gebruik Full Control alleen voor groepen die de share werkelijk beheren, zoals een fileserverbeheergroep."],
+  ["Welke share- en NTFS-combinatie geeft Finance-medewerkers de dagelijkse rechten (lezen, maken, wijzigen, verwijderen)?","Share Change + NTFS Modify",["Share Read + NTFS Full Control","Share Full Control + NTFS Read","Share Read + NTFS Read"],"Beide lagen moeten de handeling toestaan."],
+  ["Welk commando geeft een groep Change op een share?","Grant-SmbShareAccess -Name Finance -AccountName 'AD\\DL_FS_Finance_RW' -AccessRight Change -Force",["Set-SmbShare -Name Finance -Change 'AD\\DL_FS_Finance_RW' -Force -Confirm:$false -Scope All","Add-SmbShareRight -Name Finance -Account 'AD\\DL_FS_Finance_RW' -Right Change -Force","icacls Finance /grant 'AD\\DL_FS_Finance_RW:Change' /share -Force -Recurse"],"Controleer daarna met Get-SmbShareAccess."],
+  ["Welk commando verwijdert een recht uit de share-ACL?","Revoke-SmbShareAccess",["Remove-SmbShare","Deny-SmbShareAccess","Clear-SmbShareAccess"],"Revoke haalt het account uit de lijst. Dat is geen weigering."],
+  ["Jan zit in GG_Finance_Medewerkers die Change heeft. Je doet Revoke-SmbShareAccess voor 'AD\\jan'. Wat gebeurt er?","Niets: Jan komt nog binnen via zijn groep",["Jan krijgt vanaf nu geen enkele toegang meer tot de share","Jan wordt hierdoor volledig uit het domein verwijderd","Jan krijgt hierdoor automatisch Full Control op de share"],"Wil je Jan buitensluiten, haal hem dan uit de groep (Remove-ADGroupMember)."],
+  ["Welk commando maakt een share aan met een ChangeAccess-groep?","New-SmbShare -Name Finance -Path D:\\Shares\\Finance -ChangeAccess 'AD\\DL_FS_Finance_RW'",["Add-Share -Name Finance -Path D:\\Shares\\Finance -Change 'AD\\DL_FS_Finance_RW'","Set-ShareAccess -Name Finance -Path D:\\Shares\\Finance -Account 'AD\\DL_FS_Finance_RW'","net share Finance=D:\\Shares\\Finance /change:'AD\\DL_FS_Finance_RW'"],"Er bestaan ook -ReadAccess en -FullAccess."],
+  ["Welke ongewenste sharemachtiging krijgt een nieuwe share standaard, tenzij je ze weghaalt?","Everyone: Read",["Everyone: Full Control","Administrators: Read","Domain Users: Change"],"Controleer altijd met Get-SmbShareAccess en neem Everyone weg als het niet de bedoeling is."],
+  ["Een sharenaam die eindigt op $ (zoals Finance$) is...","Verborgen bij het doorbladeren, maar geen beveiliging",["Beveiligd tegen alle gebruikers, ook beheerders van de server","Alleen vanaf de server zelf bereikbaar, nooit via het netwerk","Automatisch versleuteld tijdens het transport over het netwerk"],"Share- en NTFS-machtigingen blijven nodig voor de werkelijke toegang."],
+  ["Waarom gebruik je Deny terughoudend?","Een gebruiker zit in meerdere groepen; een Deny kan toegang elders blokkeren",["Omdat Deny bij shares in Windows helemaal niet bestaat als optie voor beheerders","Omdat Deny automatisch het recht Full Control voor iedereen weigert op de share","Omdat Deny alleen voor beheerders van de server werkt en niet voor gebruikers"],"Beter: geef alleen de juiste groepen een Allow."],
+ ]},
+
+ { title:"FS · NTFS-machtigingen", qs:[
+  ["Waar gelden NTFS-machtigingen?","Zowel bij lokale toegang als bij toegang via SMB",["Enkel wanneer de toegang via een SMB-share verloopt","Enkel wanneer de gebruiker lokaal op de server werkt","Enkel voor gebruikers met beheerdersrechten op de server"],"NTFS-machtigingen zijn gekoppeld aan het bestand of de map, ongeacht de toegangsweg."],
+  ["Waar staan de toegangsregels van een bestand of map?","In de DACL (Discretionary Access Control List)",["In de SACL (System Access Control List)","In het DNS-record van de bestandsserver","In een GPO die op de fileserver van toepassing is"],"De SACL bevat auditregels."],
+  ["Wat is een ACE?","Een afzonderlijke regel in een ACL (Access Control Entry)",["Een groep van gebruikers die dezelfde rechten op een map delen","Een soort share waarmee mappen via het netwerk gedeeld worden","De eigenaar van een bestand of een map op de schijf van de server"],"Een ACE bevat onder meer de security principal, het type (Allow/Deny) en de rechten."],
+  ["Welke NTFS-machtiging past voor gebruikers die dagelijks inhoud moeten lezen, maken, wijzigen en verwijderen?","Modify",["Full Control","Read & execute","Write"],"Full Control zou daarnaast beheer van de beveiligingsinstellingen toelaten."],
+  ["Wat kan een gebruiker met alleen Read & execute en Write doen?","Bestanden maken en opslaan, maar niet verwijderen",["Alles doen, inclusief bestanden en mappen verwijderen","Alleen lezen, zonder iets te kunnen opslaan of wijzigen","Alleen de machtigingen van het bestand zelf wijzigen"],"Write omvat niet alle rechten van Modify."],
+  ["Wat laat Read toe?","Inhoud, kenmerken, eigenaar en basisinfo over machtigingen bekijken, zonder te wijzigen",["De inhoud van bestanden aanpassen en daarna opnieuw opslaan op de schijf","De machtigingen van het bestand of de map beheren en wijzigen voor anderen","Bestanden en mappen volledig van de schijf verwijderen, ook zonder bevestiging"],"List folder contents is vooral relevant voor mappen."],
+  ["Welke NTFS-machtiging gebruik je voor beheergroepen die de beveiliging moeten beheren?","Full Control",["Read","Modify","List folder contents"],"Gewone gebruikers hebben dit meestal niet nodig."],
+  ["Welk commando toont de NTFS-ACL van D:\\Shares\\Finance?","icacls D:\\Shares\\Finance",["Get-SmbShareAccess D:\\Shares\\Finance","net share Finance","whoami /groups"],"Een alternatief is (Get-Acl D:\\Shares\\Finance).Access."],
+  ["Welke NTFS-opdracht geeft DL_FS_Finance_RW Modify die ook naar onderliggende objecten overgeërfd wordt?","icacls D:\\Shares\\Finance /grant 'AD\\DL_FS_Finance_RW:(OI)(CI)M'",["icacls D:\\Shares\\Finance /allow 'AD\\DL_FS_Finance_RW:(OI)(CI)RW'","Grant-NTFSAccess D:\\Shares\\Finance 'AD\\DL_FS_Finance_RW' Modify","icacls D:\\Shares\\Finance /modify 'AD\\DL_FS_Finance_RW:(OI)(CI)'"],"(OI) = object inherit, (CI) = container inherit, M = Modify."],
+  ["Hoe worden Allow-regels via verschillende groepen normaal gecombineerd?","Ze worden samengevoegd (opgeteld)",["Alleen de strengste regel telt mee","Alleen de eerste regel in de lijst telt","Ze heffen elkaar volledig op"],"Een toepasselijke expliciete Deny kan een recht wel blokkeren."],
+  ["Heb je een Deny nodig voor gebruikers zonder relevante Allow?","Nee, zonder Allow krijgen ze al geen toegang",["Ja, altijd, voor elke gebruiker zonder rechten","Ja, maar enkel voor de beheerders van de server","Ja, maar enkel voor gastaccounts in het domein"],"Geen Allow is meestal eenvoudiger en voorspelbaarder dan een extra Deny."],
+ ]},
+
+ { title:"FS · Effectieve machtigingen", qs:[
+  ["Welke vraag stel je bij het bepalen van effectieve toegang?","Welke handelingen kan deze gebruiker via deze toegangsweg op dit object uitvoeren?",["Welke rechten staan er ingesteld op de hoofdmap van de share voor alle gebruikers?","Welke groepen bestaan er allemaal in het Active Directory-domein van de organisatie?","Wie is de eigenaar van de fileserver waarop de gedeelde map en de share staan?"],"Eén vinkje zegt niet alles: het resultaat volgt uit alle toepasselijke regels."],
+  ["Een gebruiker heeft NTFS Modify, maar de share verleent alleen Read. Wat kan hij via \\\\FS01\\Finance?","Alleen lezen",["Lezen en wijzigen","Alles","Niets"],"Bij netwerktoegang bepaalt de meest beperkende combinatie van share en NTFS wat mogelijk is."],
+  ["Dezelfde gebruiker, NTFS Modify, share Read. Wat kan hij lokaal op de server?","Wijzigen (de sharemachtiging geldt lokaal niet)",["Alleen lezen, net als via het netwerk","Niets, de toegang wordt volledig geweigerd","Alleen de machtigingen van de map wijzigen"],"De verschillende uitkomst komt van de sharemachtiging, die alleen bij netwerktoegang geldt."],
+  ["Een gebruiker krijgt via groep A Read & execute en via groep B Write, zonder Deny. Wat is het resultaat?","De rechten worden samengevoegd: lezen, uitvoeren én schrijven",["Alleen Read & execute blijft over van beide groepen samen","Alleen Write blijft over van beide groepen samen na de samenvoeging","Er is geen toegang omdat de rechten elkaar tegenspreken"],"Je beoordeelt alle relevante groepslidmaatschappen."],
+  ["Wat blokkeert een expliciete Deny?","Het betreffende recht, ook als een andere groep het toestaat",["Alleen het recht van de groep waarop de Deny staat","Niets, want een Allow wint in Windows altijd van een Deny","Alleen de share, maar nooit de NTFS-machtigingen"],"Gebruik Deny alleen wanneer echt nodig."],
+  ["Welke twee beveiligingslagen moet een SMB-aanvraag passeren?","De sharemachtigingen en de NTFS-machtigingen",["DNS en DHCP van het netwerk van de server","Kerberos en NTLM bij de aanmelding van de gebruiker","BitLocker en Defender op de server zelf"],"Beide lagen moeten de gevraagde handeling toestaan."],
+  ["Wat betekent Share Change + NTFS Modify voor de gebruiker?","Inhoud lezen, maken, wijzigen en verwijderen, maar de beveiliging niet beheren",["Alleen lezen, zonder iets te kunnen wijzigen of verwijderen in de map","Alles doen, inclusief het beheren van de machtigingen op de share en de map","Geen toegang tot de inhoud van de map via het netwerk en ook niet lokaal"],"Het doorsnedeteken ∩ toont dat alleen handelingen overblijven die door beide lagen toegestaan worden."],
+  ["Wat toont het tabblad Effective Access van NTFS?","De berekende NTFS-toegang van een gebruiker, zonder de sharemachtigingen",["De volledige doorsnede van de share- en de NTFS-machtigingen samen","Enkel de sharemachtigingen die op de share ingesteld staan door de beheerder","De actieve SMB-sessie van de gebruiker met de fileserver op dat moment"],"Controleer de sharemachtigingen daarom afzonderlijk."],
+  ["Waarom zegt een test met een beheerder weinig over de toegang van een gewone gebruiker?","Beheerders hebben andere groepslidmaatschappen en rechten dan gewone gebruikers",["Beheerders hebben nooit een security token bij het aanmelden op de computer","Beheerders gebruiken in Windows nooit het SMB-protocol voor bestandstoegang","Beheerders omzeilen DNS en hun toegang is dus altijd op een andere manier geregeld"],"Controleer identiteit, groepslidmaatschappen en SMB-sessie voor je conclusies trekt."],
+  ["Een map toont geen Finance-regel bij haar eigen regels, maar de Finance-groep heeft er toch toegang. Hoe kan dat?","Via een geërfde regel van de bovenliggende map",["Via een Deny die op de share ingesteld staat","Via de DNS-instellingen van de domain controller","Via de eigenaar van de map die alles mag doen"],"Onderzoek zowel expliciete als geërfde regels."],
+  ["Welk commando toont de groepen in het huidige security token?","whoami /groups",["net group","Get-ADGroup -Current","gpresult /groups"],"Voer het uit binnen de sessie van de betrokken gebruiker."],
+ ]},
+
+ { title:"FS · Groepen en AGDLP voor bestandstoegang", qs:[
+  ["Waarom is groepsgebaseerd toegangsbeheer beter dan rechten aan losse gebruikers?","Wijzigingen verwerk je via groepslidmaatschap en de ACL blijft stabiel",["Groepen verwerken toegangsaanvragen sneller dan losse gebruikers dat doen","Gebruikers kunnen in Windows niet in een ACL opgenomen worden als principal","Het gebruik van groepen vermindert de gebruikte schijfruimte op de server"],"Een nieuwe medewerker wordt lid van de juiste groep; de ACL hoeft niet gewijzigd te worden."],
+  ["Welke groep gebruik je in een ACL van een share of map?","Een beveiligingsgroep (security group)",["Een distributiegroep voor e-mail","Een e-mailcontact uit het adresboek","Een Organizational Unit van het domein"],"Controleer groepstype en groepsbereik bij het aanmaken."],
+  ["Waarvoor staat het voorvoegsel GG_ in GG_Finance_Medewerkers?","Global group voor een rol",["General group voor alle gebruikers","Group Guard voor beveiligde mappen","Group Gateway naar andere domeinen"],"GG_ = globale groep, daarna de rol."],
+  ["Waarvoor staat DL_FS_Finance_RW?","Domain local groep voor resource FS Finance met lezen en schrijven (Modify)",["Directory Link voor File Services op de Finance-server van het domein","Delegated Login Finance Read-Write voor beheerders van de afdeling","Domain Level Finance Restricted Write voor alle gebruikers van de afdeling"],"DL_ = domeinlokaal, FS_Finance = de resource, RW = lezen en schrijven."],
+  ["Wat plaats je in AGDLP in de ACL van de resource?","Alleen de domeinlokale resourcegroepen",["De gebruikers rechtstreeks, één voor één","De globale groepen rechtstreeks in de lijst","De Organizational Unit van de gebruikers"],"Accounts en globale functiegroepen worden niet rechtstreeks aan de mapmachtigingen gekoppeld."],
+  ["Wat beschrijft een globale groep (GG_...) volgens AGDLP?","Wie de leden organisatorisch zijn (de rol)",["Welke toegang tot één bepaalde map geldt","Welk GPO op de leden van toepassing is","Welke server de share van de leden host"],"GG_Finance_Medewerkers is duidelijker dan GG_Toegang_Map1."],
+  ["Wat beschrijft een domeinlokale groep (DL_...) volgens AGDLP?","Een toegangsniveau tot een concrete resource",["Een afdeling of functie in de organisatie","Een e-maillijst voor een groep medewerkers","Een computer in het Active Directory-domein"],"Zo kan dezelfde rol per resource een ander toegangsniveau krijgen."],
+  ["Waarom maak je afzonderlijke DL-groepen voor RW en RO?","Zodat dezelfde resource met verschillende toegangsniveaus gegeven kan worden",["Omdat RW en RO twee aparte domeinen in hetzelfde forest zijn in Active Directory","Omdat Active Directory maar één groep per map toelaat in de beveiliging","Om de DNS-server van het domein te ontlasten bij het opzoeken van groepen"],"Finance-medewerkers krijgen Modify, directieleden alleen Read."],
+  ["student.finance zit in GG_Finance_Medewerkers, DL_FS_Finance_RW heeft Modify, maar de gebruiker is zonder toegang. Wat controleer je eerst?","Of de groepsketen en het token kloppen (GG, DL en een nieuwe aanmelding)",["Meteen rechtstreeks Full Control aan de gebruiker geven om het snel op te lossen","De domain controller opnieuw installeren van nul af aan in het labo","De hele OU van de gebruiker verwijderen uit het domein en opnieuw aanmaken"],"Corrigeer een fout op de laag waar ze ontstaat en vermijd rechtstreekse noodoplossingen."],
+  ["Een nieuwe medewerker start bij Finance. Wat doe je volgens AGDLP?","Het account lid maken van GG_Finance_Medewerkers",["De ACL van elke map op de fileserver aanpassen","De gebruiker toevoegen aan de groep Administrators","Voor de nieuwe medewerker een aparte share aanmaken"],"De ACL blijft ongewijzigd."],
+  ["Welk commando toont ook de indirecte leden van een groep?","Get-ADGroupMember DL_FS_Finance_RW -Recursive",["Get-ADGroupMember DL_FS_Finance_RW -AllMembers","Get-ADUser DL_FS_Finance_RW -Members -Nested","Get-ADGroup DL_FS_Finance_RW -Members -All"],"-Recursive toont ook de accounts die via een geneste groep lid zijn."],
+  ["Welke wijziging geeft een gebruiker de rol HR in plaats van Finance zonder ACL's te wijzigen?","Uit de Finance-rolgroep halen en aan de HR-rolgroep toevoegen",["De NTFS-machtigingen op alle mappen één voor één wijzigen","De gebruikersaccount hernoemen naar een HR-account","De share van de afdeling verwijderen en opnieuw aanmaken"],"De ACL's van de mappen blijven ongewijzigd."],
+ ]},
+
+ { title:"FS · Overerving en eigenaarschap", qs:[
+  ["Wat is NTFS-overerving?","Toegangsregels van een bovenliggende map werken door naar onderliggende objecten",["Een kopie van de share die op een andere server bewaard wordt voor herstel","Het nesten van groepen in andere groepen binnen Active Directory voor toegang","Een back-upmethode die bestandsrechten naar een andere schijf kopieert"],"Overerving is de standaard binnen een goed ontworpen fileserver."],
+  ["Waar stel je algemene machtigingen bij voorkeur in?","Zo hoog mogelijk in de mappenstructuur",["Op elk bestand afzonderlijk, zodat alles duidelijk is","Enkel op de share, nooit op NTFS-niveau","Op de diepste submap in de mappenstructuur"],"Voeg alleen lager in de structuur afwijkingen toe met een duidelijke functionele reden."],
+  ["Wat gebeurt er bij 'Convert inherited permissions into explicit permissions'?","De geërfde regels blijven, maar worden expliciete regels op die map",["Alle regels worden meteen volledig verwijderd van de map en de onderliggende objecten","De map krijgt automatisch Full Control voor iedereen in het domein","De share wordt hernoemd naar de naam van de map waar de wijziging gebeurde"],"De map volgt toekomstige wijzigingen bovenaan niet meer automatisch."],
+  ["Wat gebeurt er bij 'Remove all inherited permissions'?","De geërfde regels worden onmiddellijk van de map verwijderd",["De geërfde regels blijven bestaan als expliciete regels","De overerving wordt automatisch opnieuw ingeschakeld","Er verandert niets aan de toegangsregels van de map"],"Dat kan gebruikers en beheerders onmiddellijk toegang doen verliezen."],
+  ["Wat zegt AreAccessRulesProtected = True?","De overerving voor die ACL is uitgeschakeld",["De ACL is versleuteld","De ACL is beschermd tegen wijzigingen door beheerders","De map is verborgen"],"False betekent dat de ACL overerving kan ontvangen."],
+  ["Welk icacls-commando schakelt overerving uit en behoudt de regels als expliciete regels?","icacls D:\\Shares\\Finance\\Directie /inheritance:d",["icacls D:\\Shares\\Finance\\Directie /inheritance:r","icacls D:\\Shares\\Finance\\Directie /grant inherit","icacls D:\\Shares\\Finance\\Directie /remove inherit"],"/inheritance:d = uit, regels behouden; /inheritance:r = uit, regels verwijderen."],
+  ["Heeft een eigenaar van een bestand of map automatisch Full Control?","Nee, maar de eigenaar kan wel de machtigingen beheren",["Ja, altijd","Ja, maar alleen op bestanden","Nee, en de eigenaar kan ook de machtigingen niet wijzigen"],"Eigenaarschap is niet hetzelfde als Modify of Full Control."],
+  ["Wat doet takeown?","Eigenaarschap van een object overnemen",["De DACL van een object herstellen","Een share van de server verwijderen","Alle gebruikers van de server afmelden"],"takeown herstelt niet automatisch de bedoelde DACL; controleer en herstel die afzonderlijk."],
+  ["Wat toont Windows als de eigenaar niet meer bestaat?","Een lange SID in plaats van een accountnaam",["Een lege eigenaar zonder enige naam of cijfer","De naam Administrator als vervangende eigenaar","Een foutmelding waarna het hele volume verdwijnt"],"Een onbekende SID is niet automatisch bewijs van een aanval of fout."],
+  ["Wanneer neem je eigenaarschap over?","Alleen als de ACL anders niet beheerd kan worden, met de juiste bevoegdheid",["Telkens wanneer een gebruiker geen toegang tot de map krijgt van de beheerder","Voor elk nieuw bestand dat in de map wordt aangemaakt door een gebruiker","Wanneer een groep in Active Directory ontbreekt of per ongeluk verwijderd werd"],"Als een gebruiker alleen een correcte groep mist, controleer je eerst de AGDLP-keten."],
+  ["Welke twee controles doe je na eigenaarschap overnemen?","Eigenaarschap en de DACL controleren en herstellen volgens het ontwerp",["Alleen de DNS-zone van het domein controleren op fouten of ontbrekende records","De domain controller herstarten om de wijziging te activeren in het hele domein","De share verwijderen en vervolgens opnieuw aanmaken op de fileserver"],"Test eerst op een representatieve map vóór je recursief wijzigt."],
+ ]},
+
+ { title:"FS · Kopiëren, verplaatsen en troubleshooting", qs:[
+  ["Welke machtigingen krijgt een gekopieerd bestand normaal?","De geërfde machtigingen van de doelmap",["De ACL van het oorspronkelijke bronbestand","Everyone Full Control op het nieuwe bestand","Helemaal geen machtigingen op het nieuwe bestand"],"Bij kopiëren ontstaat een nieuw object."],
+  ["Wat gebeurt er bij verplaatsen binnen hetzelfde NTFS-volume?","Het bestand kan zijn bestaande ACL behouden",["Het erft altijd de ACL van de doelmap","De ACL wordt bij het verplaatsen gewist","Het bestand krijgt een nieuwe bestandsnaam"],"Daardoor kan het verplaatste object afwijken van de andere objecten in de doelmap."],
+  ["Hoe gedraagt verplaatsen naar een ander volume zich doorgaans?","Als kopiëren en daarna verwijderen; het nieuwe object erft van de doelmap",["Als een snelle verwijzing waarbij de ACL van het bestand behouden blijft","Als een back-up van het bestand op de doelschijf","Het verplaatsen naar een ander volume is in Windows niet mogelijk"],"Beheerhulpmiddelen en migratietools kunnen machtigingen bewust anders behandelen."],
+  ["Welk hulpmiddel kopieert gegevens én NTFS-toegangsregels (met /COPY:DATS)?","robocopy",["xcopy /sec","copy /acl","Windows Verkenner"],"Voer een migratiecommando eerst op een beperkte teststructuur uit."],
+  ["Budget.xlsx werd vanuit D:\\Tijdelijk naar D:\\Shares\\Finance\\Budgetten verplaatst. Finance-medewerkers kunnen alle andere bestanden wijzigen, maar dit niet. Wat is de waarschijnlijke oorzaak?","Het verplaatste bestand behield zijn oude ACL (zelfde volume)",["De share van de afdeling is intussen verwijderd van de server","DNS op de domain controller werkt op dit moment niet correct","De gebruiker is niet meer aanwezig in Active Directory"],"Herstel gecontroleerd de overerving of ACL van dat ene bestand."],
+  ["Welke eerste stap neem je bij een toegangsprobleem?","Het probleem nauwkeurig vastleggen, daarna per laag onderzoeken",["Meteen Full Control geven om de gebruiker snel te helpen","De share verwijderen en vervolgens opnieuw aanmaken","De hele server herstarten om alle instellingen te verversen"],"Verander nooit meerdere lagen tegelijk."],
+  ["Bij 'netwerkpad niet gevonden' bestaat de map D:\\Shares\\Finance wel. Wat onderzoek je?","Of de share bestaat en sharenaam, pad en UNC-pad kloppen",["De NTFS-eigenaar van de map die gedeeld wordt","De groepsnesting in Active Directory van de gebruiker","De SACL met de auditregels van de map zelf"],"Als poort 445 bereikbaar is maar Get-SmbShare geen Finance toont, onderzoek je de shareconfiguratie."],
+  ["Je hebt student.finance net toegevoegd aan GG_Finance_Medewerkers maar hij krijgt nog steeds 'toegang geweigerd'. Wat is de oplossing?","Afmelden en opnieuw aanmelden zodat een nieuw token gemaakt wordt",["Een extra Deny toevoegen aan de ACL voor de betrokken gebruiker van de map","De NTFS-ACL van de gedeelde map volledig aanpassen aan zijn account","De share verwijderen en opnieuw aanmaken op de server van de afdeling"],"whoami /groups in de gebruikerssessie toont het oude token."],
+  ["Een gebruiker kan een nieuw bestand maken, maar het daarna niet verwijderen. Wat is de waarschijnlijke oorzaak?","Hij heeft Write in plaats van Modify",["Hij heeft Full Control op de map en het bestand","De share bestaat niet meer op de fileserver","De groep waarvan hij lid is, is een globale groep"],"Geef Modify aan de juiste DL-groep, niet Full Control."],
+  ["De gebruiker is aangemeld als HOGENT\\student.finance, maar Get-SmbConnection toont een verbinding onder een ander account. Wat doe je?","De bestaande verbinding verbreken en opnieuw verbinden als de juiste gebruiker",["Extra NTFS-rechten geven aan student.finance op de gedeelde map van de afdeling","De share hernoemen zodat de verbinding automatisch opnieuw opgebouwd wordt","De domain controller herstarten om alle openstaande sessies te laten verversen"],"Sluit eerst openstaande bestanden."],
+  ["Finance-medewerkers zien in \\\\FS01\\Afdelingen ook de mapnaam HR, maar kunnen ze niet openen. Wat is dat?","Geen toegangsprobleem maar zichtbaarheid; ABE kan de mapnaam verbergen",["Een ernstig lek in de NTFS-ACL van de map HR dat meteen verholpen moet worden","Een DNS-fout waardoor de mapnaam verkeerd getoond wordt aan de gebruiker","Een SMB-versieprobleem tussen de client en de server die de weergave beïnvloedt"],"ABE vervangt de NTFS-beveiliging niet."],
+  ["Waarom test je na een oplossing ook een onbevoegde gebruiker?","Om te bevestigen dat onbevoegde toegang nog geblokkeerd is (negatieve test)",["Om de ACL daarna automatisch te laten herstellen door het systeem na de wijziging","Om een nieuw token voor de beheerder te forceren zodat de rechten opnieuw gelden","Omdat een Deny anders niet correct zou werken na het aanpassen van de rechten"],"Een oplossing is pas gevalideerd als bevoegd én onbevoegd gedrag klopt."],
+ ]},
+
+ { title:"FS · SMB-beveiliging, ABE en auditing", qs:[
+  ["Wat beschermt SMB-ondertekening (signing)?","De integriteit en authenticiteit van berichten, niet de vertrouwelijkheid",["De vertrouwelijkheid van de inhoud van de berichten tijdens het transport","De gegevens op de schijf wanneer ze in rust zijn opgeslagen op de server","De DNS-records van de fileserver tijdens het transport naar de client"],"Ondertekening verbergt de inhoud van het bericht niet."],
+  ["Wat doet SMB-versleuteling?","De inhoud van het netwerkverkeer tijdens het transport beschermen",["Het volume op de schijf van de server versleutelen tegen diefstal van de schijf","Wachtwoorden van gebruikers hashen in de directory van het domein","De ACL van een map versleutelen tegen onbevoegde inzage door gebruikers"],"Voor beveiliging in rust gebruik je bijvoorbeeld BitLocker."],
+  ["Hoe schakel je SMB-versleuteling in voor een share?","Set-SmbShare -Name Finance -EncryptData $true",["Enable-SmbEncryption -Name Finance -Enabled $true","Set-SmbShare -Name Finance -RequireSigning $true","icacls Finance /encrypt /share:Finance"],"Controleer daarna met Get-SmbConnection of de sessie werkelijk versleuteld is."],
+  ["Wat is de juiste reactie als een oud toestel alleen SMB 1 of gasttoegang ondersteunt?","Het toestel bijwerken of vervangen in plaats van de beveiliging te verlagen",["SMB 1 overal in het netwerk inschakelen voor de compatibiliteit met het toestel","Gasttoegang inschakelen op de server voor dat ene toestel van de afdeling","Ondertekening uitschakelen op alle shares van de server om het te laten werken"],"Isoleer het probleem en kies een oplossing die moderne clients niet verzwakt."],
+  ["Wat is het probleem van gasttoegang?","Er is geen betrouwbare gebruikersidentiteit of toerekenbaarheid",["Het is veel te snel waardoor de server overbelast raakt","Het werkt uitsluitend met SMB 3 en niet met oudere versies","Het gebruikt poort 80 in plaats van de SMB-poort"],"Corrigeer de authenticatie, accounts, groepen en machtigingen in plaats van gasttoegang te gebruiken."],
+  ["Wat doet Access-Based Enumeration (ABE)?","Alleen bestanden en mappen tonen waarvoor de gebruiker toegang heeft",["De toegang tot de mappen blokkeren voor alle gebruikers van het netwerk","Alle mappen versleutelen op de schijf van de server tegen onbevoegde inzage","De shares verbergen voor alle gebruikers van het netwerk, ook voor beheerders"],"ABE verbetert de gebruikservaring maar vervangt de NTFS-machtigingen niet."],
+  ["Hoe schakel je ABE in met PowerShell?","Set-SmbShare -Name Afdelingen -FolderEnumerationMode AccessBased",["Set-SmbShare -Name Afdelingen -AccessBasedEnumeration $true","Enable-SmbABE -Name Afdelingen -FolderEnumerationMode On","icacls Afdelingen /abe /enumeration:AccessBased"],"Test ABE met representatieve accounts, niet met een beheerder."],
+  ["Een onbevoegde gebruiker kan een map openen terwijl ABE actief is. Waar zit het probleem?","In te ruime share- of NTFS-machtigingen (een toegangsprobleem)",["In de instelling van ABE die op de share ingesteld staat door de beheerder","In de DNS-instellingen van de client en van de fileserver zelf","In de gebruikte SMB-versie tussen de client en de fileserver in het netwerk"],"ABE mag nooit gebruikt worden om te ruime toegang alleen te verbergen."],
+  ["Wat registreert auditing?","Geselecteerde handelingen in het Security-logboek, zonder toegang te blokkeren",["Het blokkeren van ongewenste toegang tot bestanden en mappen op de fileserver","Het verlenen van extra toegang aan gebruikers die daar om verzoeken bij de beheerder","Het automatisch wijzigen van de ACL bij verdachte toegang door een gebruiker"],"Auditing vervangt geen correcte machtigingen."],
+  ["Wat is een SACL?","System Access Control List met auditregels voor een object",["Een lijst van alle shares die op de server aanwezig zijn","De groep van beheerders met toegang tot het logboek","Een soort DACL die uitsluitend Deny-regels bevat"],"Het auditbeleid activeert het registreren; de SACL selecteert wat op de map geregistreerd wordt."],
+  ["Welke twee onderdelen zijn nodig voor bestandsauditing?","Een actief auditbeleid (Audit File System) én een SACL op de map",["Alleen een SACL op de map die geauditeerd moet worden door het systeem","Alleen een GPO die het auditbeleid op de fileserver instelt voor alle mappen","Een extra share en een DNS-record voor de verzamelde auditgegevens"],"Een SACL zonder actief auditbeleid produceert niet de verwachte gebeurtenissen."],
+  ["Welk commando toont het actieve auditbeleid voor het bestandssysteem?","auditpol /get /subcategory:\"File System\"",["Get-AuditPolicy -Subcategory \"File System\"","gpresult /audit /subcategory:\"File System\"","net audit /get /subcategory:\"File System\""],"Activeer volgens het doel Success, Failure of beide."],
+  ["Waarom audit je niet alles?","Brede auditing vult het Security-logboek, belangrijke gebeurtenissen vallen weg",["Omdat auditing de server zeker doet crashen wanneer er veel gebeurtenissen zijn","Omdat auditing dubbele machtigingen aan gebruikers kan geven op de resource","Omdat een bestand door auditing uit het bestandssysteem kan verdwijnen"],"Maak de auditvraag zo concreet mogelijk."],
+ ]},
+
+ { title:"FS · Back-up, herstel en toegangscontrole", qs:[
+  ["Bewijst een geslaagd gegevensherstel dat de toegangsbeveiliging correct is?","Nee, ACL, eigenaar, overerving en auditregels moeten ook gecontroleerd worden",["Ja, alles wordt bij herstel altijd exact zo teruggezet als het oorspronkelijk was","Ja, maar alleen wanneer er naar een andere schijf hersteld wordt dan de bron","Enkel wanneer de gebruiker Full Control op de oorspronkelijke map had gekregen"],"Na herstel kunnen gebruikers te veel, te weinig of geen toegang hebben."],
+  ["Waar herstel je bij een hersteltest bij voorkeur naartoe?","Naar een afzonderlijke, afgeschermde testlocatie (zoals D:\\Hersteltest)",["Rechtstreeks over de productiegegevens heen, zodat het sneller gaat","Naar het bureaublad van de beheerder die het herstel uitvoert","Naar de domain controller die het domein beheert"],"De hersteltest mag de productiegegevens niet wijzigen."],
+  ["Waarom is een onbekende SID in een herstelde ACL niet meteen iets om te verwijderen?","Eerst de oorsprong en de rol onderzoeken (verwijderd account, ander domein)",["Omdat een onbekende SID in een ACL in de praktijk bijna nooit voorkomt na herstel","Omdat een onbekende SID automatisch door Windows hersteld wordt bij de volgende start","Omdat een SID in een ACL technisch gezien niet verwijderd kan worden door beheerders"],"Bepaal welk toegangsniveau en welke huidige groep dezelfde rol overneemt."],
+  ["Waarom controleer je na een herstel ook de SMB-share?","Een herstelde lokale map betekent niet dat de share opnieuw bestaat",["Omdat de share bij een herstel altijd automatisch mee hersteld wordt","Omdat de share de bestanden van de map zelf beschermt tegen verlies","Omdat de share de volledige ACL van de herstelde map bewaart"],"Controleer sharenaam, pad, sharemachtigingen, ABE en eventuele SMB-versleuteling."],
+  ["Wat zou je na een herstel nog controleren naast de DACL?","De SACL (auditregels) en of Audit File System actief is",["Alleen de bestandsnamen in de herstelde mappenstructuur","Alleen de bestandsgrootte van de herstelde bestanden","Alleen de datum waarop de bestanden gewijzigd werden"],"Een herstelde DACL bewijst niet dat ook de SACL correct is."],
+  ["Wat betekent AreAccessRulesProtected = True op een hersteld bestand?","De overerving is uitgeschakeld; onderzoek of het een bewuste uitzondering is",["Het bestand is tijdens het herstel beschadigd geraakt en moet opnieuw hersteld worden","Het bestand is door het herstel automatisch versleuteld door het bestandssysteem","Het bestand is een back-up en geen werkend bestand meer voor de gebruikers"],"Controleer ook onderliggende mappen en bestanden."],
+  ["Waarom test een hersteltest zowel toegestane als geweigerde handelingen?","Als de onbevoegde gebruiker (student.hr) toch toegang heeft, is de beveiliging fout",["Omdat dat sneller gaat dan alleen de toegestane acties van gebruikers te testen","Omdat Windows dit na een herstel verplicht stelt in de logs van de server","Omdat Deny anders niet correct zou werken na het herstellen van de gegevens"],"Een hersteltest valideert met representatieve gebruikers."],
+  ["Hoe veilig behandel je tijdelijke herstelgegevens?","Ze bevatten dezelfde gevoelige informatie en blijven niet onbeheerd of permanent toegankelijk",["Ze zijn onschadelijk omdat het gewoon kopieën zijn van de bestaande gegevens op de server","Ze mogen voor alle gebruikers leesbaar zijn omdat ze maar tijdelijk aanwezig zijn","Ze verdwijnen na enkele dagen automatisch uit de herstelmap zonder tussenkomst van de beheerder"],"Pas ook op de herstelmap least privilege toe en verwijder de tijdelijke share na de test."],
+  ["Welke eigenschap van een ACE controleer je met Get-Acl om te zien of een regel geërfd is?","IsInherited",["IsSystem","IdentityHidden","PropagationLevel"],"Controleer ook IdentityReference, FileSystemRights, AccessControlType, InheritanceFlags en PropagationFlags."],
+  ["Waarom beperk je ook de toegang tot back-ups en herstelhandelingen?","Iemand met herstelrechten kan gegevens terugzetten naar een locatie met ruimere toegang",["Omdat back-ups voor gebruikers niet leesbaar zijn als bestand op de schijf van de server","Omdat back-ups geen enkele gevoelige informatie bevatten die beveiligd moet worden","Omdat herstel in Windows enkel lokaal op de server uitgevoerd kan worden door een beheerder"],"Least privilege geldt ook voor back-upbeheer."],
+ ]},
+
+ { title:"FS · PowerShell-commando's lezen en gebruiken", qs:[
+  ["Waaruit is een PowerShell-commando altijd opgebouwd?","Werkwoord-onderwerp, gevolgd door parameters en waarden",["Enkel cijfers en letters zonder verdere structuur","Een schakelaar gevolgd door een pad van een bestand","Een filter gevolgd door een pipe naar een volgend commando"],"Bijvoorbeeld Grant-SmbShareAccess = werkwoord Grant, onderwerp SmbShareAccess."],
+  ["Hoe herken je een parameter in PowerShell?","Hij begint met een streepje, de waarde staat erachter",["Hij begint met een slash, de waarde staat erachter","Hij staat tussen haakjes, de waarde staat erachter","Hij begint met een dollarteken, de waarde staat erachter"],"Bijvoorbeeld -Name Finance."],
+  ["Wat doet Tab in PowerShell?","Namen van commando's en parameters aanvullen",["Het ingetikte commando meteen uitvoeren","Het PowerShell-venster afsluiten zonder te vragen","Een nieuw tabblad openen in het PowerShell-venster"],"Typ Grant-Smb en druk Tab, typ -Acc en druk Tab."],
+  ["Welk commando toont alle commando's over shares?","Get-Command *SmbShare*",["Get-Help *SmbShare* -Commands","Show-Shares -Filter *SmbShare*","dir \\\\FS01 -Filter *SmbShare*"],"Met Get-Help Grant-SmbShareAccess -Examples zie je voorbeelden."],
+  ["Wat doet New-ADGroup -Name GG_Finance_Medewerkers -GroupScope Global -GroupCategory Security?","Een globale beveiligingsgroep maken",["Een globale distributiegroep maken","Een gebruikersaccount aanmaken","Een domeinlokale beveiligingsgroep maken"],"Met -Path bepaal je in welke OU de groep komt. Zonder -Path komt ze in de container Users."],
+  ["Hoe maak je de domeinlokale resourcegroep DL_FS_Finance_RW aan?","New-ADGroup -Name DL_FS_Finance_RW -GroupScope DomainLocal -GroupCategory Security",["New-ADGroup -GroupScope Global -Name DL_FS_Finance_RW -GroupCategory Security","New-ADGroup -Domain DL_FS_Finance_RW -GroupScope DomainLocal","Add-ADGroup -Name DL_FS_Finance_RW -GroupScope DomainLocal -GroupCategory Security"],"-GroupScope DomainLocal geeft het bereik voor toegang tot één resource."],
+  ["Wat doet Add-ADGroupMember -Identity DL_FS_Finance_RW -Members GG_Finance_Medewerkers?","De rolgroep GG_Finance_Medewerkers lid maken van de toegangsgroep (G in DL)",["De gebruiker toevoegen aan de groep Domain Admins van het domein","Een nieuwe share aanmaken voor de Finance-afdeling op de fileserver","De domeinlokale groep DL_FS_Finance_RW volledig verwijderen uit Active Directory"],"Welke groep krijgt een lid erbij? De groep achter -Identity."],
+  ["Wat betekent de pipe | in Get-ADGroupMember ... | Select-Object Name?","Het resultaat gaat naar het volgende commando, dat alleen de kolom Name toont",["Een logische OF tussen twee voorwaarden in het commando dat uitgevoerd wordt","Een omleiding van de uitvoer naar een tekstbestand op de schijf van de computer","Het begin van een commentaarregel die door PowerShell niet uitgevoerd wordt"],"Zo beperk je uitvoer tot wat je nodig hebt."],
+  ["Welk commando verwijdert een lid uit een groep?","Remove-ADGroupMember",["Delete-ADMember","Revoke-ADGroupMember","Clear-ADGroup"],"Gebruik -Confirm:$false om de bevestiging over te slaan."],
+  ["Wat doet icacls <pad> zonder optie?","Alleen de ACL bekijken (veilig)",["De ACL resetten naar de standaardwaarden","De eigenaar van het pad overnemen","Alle regels uit de ACL verwijderen"],"icacls is een ouder Windows-programma met slash-opties zoals /grant, /remove en /inheritance."],
+  ["Welk commando test of de client de fileserver bereikt op de SMB-poort?","Test-NetConnection FS01 -Port 445",["ping FS01 -p 445 -TCP -Count 1","Get-SmbShare FS01 -Port 445 -Scope","nslookup FS01 445 -TCP -Debug"],"TcpTestSucceeded : True betekent dat de poort bereikbaar is."],
+  ["Hoe test je een toegang vanuit het perspectief van een andere gebruiker zonder af te melden?","runas /user:AD\\student.finance powershell",["su student.finance -c powershell","whoami /switch AD\\student.finance powershell","logoff /user:AD\\student.finance powershell"],"Controleer daarna met whoami /groups, Get-ChildItem \\\\FS01\\Finance en New-Item \\\\FS01\\Finance\\test.txt."],
+ ]},
+
+ ]
+});
+
+</script>
+<!-- ===== EINDE CURSUSSEN ===== -->
+
+<script>
+/* ============ HELPERS ============ */
+const $app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const stars = p => p>=90?3 : p>=70?2 : 1;
+const MIX_SIZE = 15;
+const KEY = 'quizhub-v1';
+
+/* ---- online synchronisatie (Supabase). Leeg laten = alles blijft enkel in de browser. ----
+   Invullen na het uitvoeren van sync-setup.sql (zie README). De anon key is bedoeld om openbaar te zijn. */
+const SYNC = { url:'', key:'' };
+const syncOn = () => !!(SYNC.url && SYNC.key);
+
+/* ---- opslag: { [cursusId]: { [reeksId]: {points,stars}, _q: { [vraagId]: {ok,bad,run} } } } ---- */
+let memStore = {}, storageOK = true;
+/* ---- spelers (nicknames): elke nickname heeft een eigen voortgang in deze browser ----
+   'quizhub-users' = { current: sleutel|null, list: { sleutel: weergavenaam } }
+   voortgang van een speler staat onder 'quizhub-u:<sleutel>' */
+const USERS_KEY = 'quizhub-users';
+const lsGet = (k, d) => { try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ storageOK=false; return memStore[k]!==undefined ? memStore[k] : d; } };
+const lsSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ storageOK=false; memStore[k]=v; } };
+const users = {
+  get(){ const u = lsGet(USERS_KEY, null); return (u && u.list) ? u : {current:null, list:{}}; },
+  set(u){ lsSet(USERS_KEY, u); },
+  keyOf: n => n.trim().toLowerCase(),
+  current(){ const u = this.get(); return u.current && u.list[u.current] ? u.current : null; },
+  name(){ const u = this.get(); return u.current ? (u.list[u.current]||'') : ''; },
+  login(nick){
+    nick = nick.trim().replace(/\s+/g,' ').slice(0,20);
+    if (!nick) return false;
+    const u = this.get(), k = this.keyOf(nick);
+    if (!u.list[k]){
+      u.list[k] = nick;
+      // oude (naamloze) voortgang van vóór de nicknames overnemen door de eerste speler
+      const legacy = lsGet(KEY, null);
+      if (legacy && !Object.keys(u.list).some(x => x!==k)) lsSet('quizhub-u:'+k, legacy);
+    }
+    u.current = k; this.set(u); return true;
+  },
+  logout(){ const u = this.get(); u.current = null; this.set(u); },
+  remove(k){ const u = this.get(); delete u.list[k]; if (u.current===k) u.current=null; this.set(u); try{ localStorage.removeItem('quizhub-u:'+k); }catch(e){} }
+};
+const store = {
+  get(){ const k = users.current(); return k ? lsGet('quizhub-u:'+k, {}) : {}; },
+  set(v){ const k = users.current(); if (k){ lsSet('quizhub-u:'+k, v); schedulePush(); } }
+};
+
+/* ---- synchronisatie ---- */
+let syncTimer = null, syncState = '';
+function setSyncState(s){ syncState = s; const e = document.getElementById('syncst'); if (e) e.textContent = s; }
+async function rpc(fn, body){
+  const r = await fetch(SYNC.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn, { method:'POST',
+    headers:{ 'apikey':SYNC.key, 'Authorization':'Bearer '+SYNC.key, 'Content-Type':'application/json' }, body:JSON.stringify(body) });
+  if (!r.ok) throw new Error((await r.text()) || r.status);
+  return r.json();
+}
+const pinOf = k => lsGet('quizhub-pin:'+k, '');
+function mergeInto(k, data){
+  const local = lsGet('quizhub-u:'+k, {});
+  for (const [cid, cd] of Object.entries(data||{})) local[cid] = mergeCourse(local[cid], cd);
+  lsSet('quizhub-u:'+k, local);
+}
+async function syncPull(k){
+  if (!syncOn()) return {status:'off'};
+  const res = await rpc('sync_load', { p_nick:k, p_pin:pinOf(k) });
+  if (res.status==='ok') mergeInto(k, res.data);
+  return res;
+}
+async function syncPushNow(){
+  const k = users.current(); if (!syncOn() || !k) return;
+  try{ setSyncState('☁ bezig…'); await rpc('sync_save', { p_nick:k, p_pin:pinOf(k), p_data:store.get() }); setSyncState('☁ online bewaard'); }
+  catch(e){ setSyncState(/afgelopen/.test(e.message) ? '⚠ bewaarperiode afgelopen' : '⚠ niet online bewaard'); }
+}
+function schedulePush(){ if (!syncOn()) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncPushNow, 1500); }
+// Oude Exchange-quiz (los bestand) automatisch overnemen als de browser die data nog heeft
+(function migrate(){
+  try{
+    const old = localStorage.getItem('exo-quiz'); if (!old || localStorage.getItem(KEY)) return;
+    localStorage.setItem(KEY, JSON.stringify({'exchange-online': JSON.parse(old)}));
+  }catch(e){}
+})();
+
+const mastered = r => !!r && r.run>=2;   // beheerst = 2x juist op rij
+
+/* ---- cursusdata klaarzetten + controleren ---- */
+COURSES.forEach(c => {
+  c.series.forEach((s,i) => {
+    s.id = 's'+i;
+    s.q = s.qs.map((a,j) => ({ id:s.id+'_'+j, text:a[0], correct:a[1], wrong:a[2], why:a[3] }));
+    s.q.forEach(q => { if (!q.text || !q.correct || !Array.isArray(q.wrong) || q.wrong.length<2) console.warn('Ongeldige vraag in', c.id, q); });
+  });
+  c.all = c.series.flatMap(s => s.q);
+});
+
+let C = null;   // huidige cursus
+let G = null;   // huidig spel
+const cdata = () => { const all = store.get(); return all[C.id] || {}; };
+const csave = d => { const all = store.get(); all[C.id] = d; store.set(all); };
+
+function recordQ(id, ok){
+  const d = cdata(); d._q = d._q||{};
+  const r = d._q[id] || {ok:0,bad:0,run:0};
+  if (ok){ r.ok++; r.run++; } else { r.bad++; r.run=0; }
+  d._q[id] = r; csave(d);
+}
+
+/* ---- export / import (alle cursussen in één bestand) ---- */
+function exportProgress(){
+  const payload = { app:'quizhub', v:3, saved:new Date().toISOString(), data:store.get() };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(payload,null,1)], {type:'application/json'}));
+  a.download = 'quizhub-vordering.json';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function mergeCourse(cur, inc){
+  cur = cur||{};
+  for (const [k,v] of Object.entries(inc)){
+    if (k==='_q'){
+      cur._q = cur._q||{};
+      for (const [qid,r] of Object.entries(v)){
+        const x = cur._q[qid];
+        if (!x || (r.ok+r.bad) > (x.ok+x.bad)) cur._q[qid] = r;
+      }
+    } else {
+      const x = cur[k]||{};
+      cur[k] = { points:Math.max(v.points||0,x.points||0), stars:Math.max(v.stars||0,x.stars||0) };
+    }
+  }
+  return cur;
+}
+function importProgress(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const inc = JSON.parse(rd.result);
+      const all = store.get();
+      if (inc.app==='quizhub' && inc.data){
+        for (const [cid,cd] of Object.entries(inc.data)) all[cid] = mergeCourse(all[cid], cd);
+      } else if (inc.app==='exo-quiz' && inc.data){            // oud bestand van de losse Exchange-quiz
+        all['exchange-online'] = mergeCourse(all['exchange-online'], inc.data);
+      } else throw new Error('geen geldig vorderingsbestand');
+      store.set(all); alert('Vorderingen geïmporteerd en samengevoegd.'); route();
+    }catch(e){ alert('Importeren mislukt: '+e.message); }
+  };
+  rd.readAsText(file);
+}
+
+/* ============ ROUTER (#/ = cursussen, #/<cursus> = reeksen) ============ */
+function route(){
+  const id = decodeURIComponent((location.hash||'').replace(/^#\/?/,''));
+  C = COURSES.find(c => c.id===id) || null;
+  G = null;
+  if (!users.current()) return loginScreen();
+  if (C) courseHome(); else hub();
+}
+
+/* ============ NICKNAME / INLOGGEN ============ */
+function userBarHtml(){
+  return `<div class="userbar"><span id="syncst">${esc(syncState)}</span><span>👤 <b>${esc(users.name())}</b></span><button class="btn ghost" id="swu">Wissel van speler</button></div>`;
+}
+function bindUserBar(){
+  const b = document.getElementById('swu'); if (b) b.onclick = () => { users.logout(); route(); };
+}
+function loginScreen(){
+  document.title = 'Inloggen – Quiz Hub';
+  document.getElementById('foot').textContent = 'Quiz Hub · je nickname bewaart je voortgang in deze browser';
+  const u = users.get(), keys = Object.keys(u.list);
+  let html = `<h1>Quiz <span>Hub</span></h1>
+    <p class="sub">Kies een nickname. Je voortgang (punten, sterren, beheerste vragen) wordt per nickname bewaard.</p>${warnHtml()}
+    <div class="login"><label for="nick"><b>Nieuwe nickname</b></label>
+      <div class="loginrow"><input id="nick" maxlength="20" placeholder="bv. Pieter" autocomplete="off">
+        ${syncOn() ? '<input id="pin" type="password" maxlength="40" placeholder="pincode (min. 4)" autocomplete="off" style="max-width:150px">' : ''}
+        <button class="btn" id="go">Start</button></div>
+      <div class="warn hidden" id="lerr"></div>`;
+  if (keys.length){
+    html += `<div class="loginlist"><b>Of ga verder als</b><div class="chips">` +
+      keys.map(k => `<span class="chip"><button class="btn ghost" data-u="${esc(k)}">${esc(u.list[k])}</button><button class="x" data-del="${esc(k)}" title="Verwijder deze speler">✕</button></span>`).join('') +
+      `</div></div>`;
+  }
+  html += syncOn()
+    ? `<div class="hint">Je voortgang wordt online bewaard onder je nickname en pincode, tot eind februari 2027. Zo kan je op elk toestel verder: tik dezelfde nickname en pincode in. Nieuwe nickname? Kies dan zelf een pincode en onthoud die: ze kan niet hersteld worden.</div></div>`
+    : `<div class="hint">Nicknames en voortgang staan alleen op dit toestel in deze browser. Op een andere computer? Gebruik Exporteren/Importeren onderaan na het inloggen.</div></div>`;
+  $app.innerHTML = html;
+  const nick = document.getElementById('nick'), pinEl = document.getElementById('pin'), lerr = document.getElementById('lerr');
+  const fail = m => { lerr.textContent = '⚠ '+m; lerr.classList.remove('hidden'); };
+  const submit = async () => {
+    const name = nick.value.trim().replace(/\s+/g,' ').slice(0,20);
+    if (!name){ nick.focus(); return; }
+    if (!syncOn()){ users.login(name); route(); return; }
+    const k = users.keyOf(name), pin = pinEl.value;
+    if (pin.length < 4){ fail('Kies een pincode van minstens 4 tekens.'); pinEl.focus(); return; }
+    const btn = document.getElementById('go'); btn.disabled = true;
+    try{
+      const res = await rpc('sync_load', { p_nick:k, p_pin:pin });
+      if (res.status==='wrong_pin'){ fail('Deze nickname bestaat al met een andere pincode.'); btn.disabled = false; return; }
+      lsSet('quizhub-pin:'+k, pin);
+      users.login(name);
+      if (res.status==='ok') mergeInto(k, res.data);
+      syncPushNow();
+      route();
+    }catch(e){ fail('Geen verbinding met de server. Controleer je internet en probeer opnieuw.'); btn.disabled = false; }
+  };
+  document.getElementById('go').onclick = submit;
+  nick.onkeydown = e => { if (e.key==='Enter') submit(); };
+  if (pinEl) pinEl.onkeydown = e => { if (e.key==='Enter') submit(); };
+  $app.querySelectorAll('[data-u]').forEach(b => b.onclick = () => {
+    users.login(u.list[b.dataset.u]); route();
+    if (syncOn()) syncPull(b.dataset.u).then(r => { if (r.status==='ok' && !G) route(); }).catch(() => setSyncState('⚠ niet online bewaard'));
+  });
+  $app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const k = b.dataset.del;
+    if (confirm('Speler "'+u.list[k]+'" en al zijn/haar voortgang van dit toestel verwijderen? Dit kan niet ongedaan gemaakt worden.')){ users.remove(k); route(); }
+  });
+  nick.focus();
+}
+window.addEventListener('hashchange', route);
+const go = h => { if (location.hash===h) route(); else location.hash = h; };
+
+const warnHtml = () => storageOK ? '' : '<div class="warn">⚠ Je browser bewaart geen gegevens (privévenster of geblokkeerde opslag). Exporteer je vorderingen onderaan als je ze wil bewaren.</div>';
+
+function backupHtml(){
+  return `<div class="backup"><b>Vorderingen meenemen naar een andere computer</b>
+    <p>Je voortgang (van alle cursussen) wordt automatisch bewaard in deze browser. Wil je verder op een andere computer of browser? Exporteer hier en importeer daar hetzelfde bestand.</p>
+    <div class="actions" style="justify-content:flex-start">
+      <button class="btn ghost" id="exp">⬇ Exporteren</button>
+      <button class="btn ghost" id="imp">⬆ Importeren</button>
+      <button class="btn ghost" id="rst">Mijn voortgang wissen</button>
+      <input type="file" id="impf" accept=".json,application/json" class="hidden"></div></div>`;
+}
+function bindBackup(){
+  document.getElementById('exp').onclick = exportProgress;
+  document.getElementById('imp').onclick = () => document.getElementById('impf').click();
+  document.getElementById('impf').onchange = e => { if (e.target.files[0]) importProgress(e.target.files[0]); };
+  document.getElementById('rst').onclick = () => { if (confirm('Alle vorderingen van "'+users.name()+'" (ALLE cursussen) wissen? Dit kan niet ongedaan gemaakt worden.')){ store.set({}); route(); } };
+}
+
+/* ============ HUB ============ */
+function hub(){
+  document.title = 'Quiz Hub';
+  document.getElementById('foot').textContent = 'Quiz Hub · multiple choice per cursus · fout beantwoorde vragen komen terug';
+  const all = store.get();
+  let html = `${userBarHtml()}<h1>Quiz <span>Hub</span></h1>
+    <p class="sub">Kies een cursus en oefen met multiple choice. Fout beantwoorde vragen komen aan het einde van elke reeks opnieuw.</p>
+    ${warnHtml()}<div class="courses">`;
+  COURSES.forEach(c => {
+    const qs = (all[c.id]||{})._q||{};
+    const m = c.all.filter(q => mastered(qs[q.id])).length;
+    const pct = Math.round(m/c.all.length*100);
+    html += `<button class="course" data-c="${esc(c.id)}"><div class="ic">${c.icon||'📘'}</div><div class="t">${esc(c.title)}</div>
+      <div class="s">${esc(c.subtitle||'')}</div>
+      <div class="bar sm"><i style="width:${pct}%"></i></div>
+      <div class="m" style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted)"><span>${m}/${c.all.length} beheerst</span><span>${c.series.length} reeksen</span></div></button>`;
+  });
+  html += `</div>${backupHtml()}`;
+  $app.innerHTML = html;
+  $app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => go('#/'+b.dataset.c));
+  bindBackup(); bindUserBar();
+}
+
+/* ============ CURSUS: REEKSEN ============ */
+function courseHome(){
+  G = null;
+  document.title = C.title+' – Quiz Hub';
+  document.getElementById('foot').textContent = C.title+' · '+(C.subtitle||'')+' · toets 1–4 om te antwoorden, Enter voor volgende';
+  const best = cdata(), qs = best._q||{};
+  const done = C.all.filter(q => mastered(qs[q.id])).length;
+  const weak = C.all.filter(q => qs[q.id] && qs[q.id].bad>0 && !mastered(qs[q.id]));
+  const ppct = Math.round(done/C.all.length*100);
+  let html = `${userBarHtml()}<div class="crumb"><a id="back">← Alle cursussen</a></div>
+    <h1>${esc(C.title)} <span>Quiz</span></h1>
+    <p class="sub">${esc(C.subtitle||'')}. Kies een reeks. Fout beantwoorde vragen komen aan het einde van de reeks opnieuw, tot je ze allemaal juist hebt.</p>
+    ${warnHtml()}
+    <div class="prog"><div class="ptop"><span><b>Jouw voortgang</b> · ${done} van ${C.all.length} vragen beheerst</span><b>${ppct}%</b></div>
+      <div class="bar" style="margin:8px 0 0"><i style="width:${ppct}%"></i></div>
+      <div class="hint">Een vraag is "beheerst" als je ze 2 keer na elkaar juist beantwoordt.</div></div>
+    <div class="grid">
+    <button class="card mix" data-s="weak" ${weak.length?'':'disabled'}><div class="n">Oefenen</div><div class="t">🎯 Mijn zwakke vragen</div>
+      <div class="m"><span>${weak.length?weak.length+' vragen die je nog niet beheerst (max. '+MIX_SIZE+' per spel)':'Nog geen zwakke vragen – speel eerst een reeks'}</span></div></button>
+    <button class="card mix" data-s="mix"><div class="n">Uitdaging</div><div class="t">🎲 Mix – ${MIX_SIZE} willekeurige vragen uit alle reeksen</div>
+      <div class="m"><span>${C.all.length} vragen in totaal</span><span class="stars">${'★'.repeat((best.mix||{}).stars||0)}${'☆'.repeat(3-((best.mix||{}).stars||0))}</span></div></button>`;
+  C.series.forEach((s,i) => {
+    const b = best[s.id]||{};
+    const m = s.q.filter(q => mastered(qs[q.id])).length;
+    html += `<button class="card" data-s="${s.id}"><div class="n">Reeks ${i+1}</div><div class="t">${esc(s.title)}</div>
+      <div class="bar sm"><i style="width:${Math.round(m/s.q.length*100)}%"></i></div>
+      <div class="m"><span>${m}/${s.q.length} beheerst${b.points!=null?` · beste ${b.points} pt`:''}</span><span class="stars">${'★'.repeat(b.stars||0)}${'☆'.repeat(3-(b.stars||0))}</span></div></button>`;
+  });
+  html += `</div>${backupHtml()}`;
+  $app.innerHTML = html;
+  document.getElementById('back').onclick = () => go('#/');
+  $app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => start(b.dataset.s));
+  bindBackup(); bindUserBar();
+}
+
+/* ============ SPEL ============ */
+function start(id){
+  let title, qs;
+  if (id==='mix'){ title='Mix'; qs = shuffle(C.all).slice(0, MIX_SIZE); }
+  else if (id==='weak'){
+    const st = cdata()._q||{};
+    title='Zwakke vragen';
+    qs = shuffle(C.all.filter(q => st[q.id] && st[q.id].bad>0 && !mastered(st[q.id]))).slice(0, MIX_SIZE);
+    if (!qs.length) return courseHome();
+  }
+  else { const s = C.series.find(x=>x.id===id); title = s.title; qs = shuffle(s.q); }
+  G = { id, title, total:qs.length, queue:qs, idx:0, round:1, wrongNow:[], missedEver:new Set(),
+        points:0, streak:0, bestStreak:0, answered:false, current:null, opts:[] };
+  question();
+}
+
+function question(){
+  const q = G.queue[G.idx];
+  G.current = q; G.answered = false;
+  G.opts = shuffle([{t:q.correct, ok:true}, ...q.wrong.map(t=>({t, ok:false}))]);
+  const pct = Math.round((G.round===1 ? G.idx/G.total : (G.total - G.queue.length + G.idx)/G.total) * 100);
+  $app.innerHTML = `
+    <div class="topbar">
+      <button class="btn ghost" id="quit">← Reeksen</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="pill">${esc(G.title)}</span>
+        <span class="pill ${G.round>1?'round2':''}">${G.round===1?'Ronde 1':'Herhaling '+(G.round-1)}: <b>${G.idx+1}/${G.queue.length}</b></span>
+        <span class="pill">🔥 <b>${G.streak}</b></span>
+        <span class="pill">Punten <b>${G.points}</b></span>
+      </div>
+    </div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="q">
+      ${G.round>1?'<span class="tag">↻ Opnieuw – eerder fout</span>':''}
+      <h2>${esc(q.text)}</h2>
+      <div class="opts">${G.opts.map((o,i)=>`<button class="opt" data-i="${i}"><kbd>${i+1}</kbd><span>${esc(o.t)}</span></button>`).join('')}</div>
+      <div class="fb" id="fb"></div>
+      <div class="next" id="next"><button class="btn" id="nextBtn">Volgende →</button></div>
+    </div>`;
+  $app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.i));
+  document.getElementById('quit').onclick = courseHome;
+  document.getElementById('nextBtn').onclick = next;
+}
+
+function answer(i){
+  if (G.answered) return;
+  G.answered = true;
+  const q = G.current, ok = G.opts[i].ok;
+  recordQ(q.id, ok);
+  const btns = [...$app.querySelectorAll('.opt')];
+  btns.forEach((b,k) => { b.disabled = true; if (G.opts[k].ok) b.classList.add('good'); else if (k===i) b.classList.add('bad'); else b.classList.add('dim'); });
+  const fb = document.getElementById('fb');
+  if (ok){
+    const gain = G.round===1 ? 100 + 10*Math.min(G.streak,5) : 25;
+    G.points += gain; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
+    fb.className = 'fb show good';
+    fb.innerHTML = `<strong>✔ Juist! +${gain} punten</strong>${esc(q.why)}`;
+  } else {
+    G.streak = 0; G.wrongNow.push(q); G.missedEver.add(q.id);
+    fb.className = 'fb show bad';
+    fb.innerHTML = `<strong>✘ Fout – deze vraag komt later terug</strong>Juist antwoord: ${esc(q.correct)}<br>${esc(q.why)}`;
+  }
+  document.getElementById('next').classList.add('show');
+  document.getElementById('nextBtn').focus();
+  const pills = $app.querySelectorAll('.pill');
+  pills[2].innerHTML = `🔥 <b>${G.streak}</b>`; pills[3].innerHTML = `Punten <b>${G.points}</b>`;
+}
+
+function next(){
+  if (!G.answered) return;
+  G.idx++;
+  if (G.idx < G.queue.length) return question();
+  if (G.wrongNow.length) return retryScreen();
+  finish();
+}
+
+function retryScreen(){
+  const list = G.wrongNow;
+  $app.innerHTML = `<div class="q center">
+    <div class="big">↻</div>
+    <h2>Einde van ${G.round===1?'de reeks':'herhaling '+(G.round-1)}</h2>
+    <p class="sub">Je had <b>${list.length}</b> ${list.length===1?'vraag':'vragen'} fout. ${list.length===1?'Die komt':'Deze komen'} nu opnieuw – tot je alles juist hebt.</p>
+    <div class="review">${list.map(q=>`<div class="rv">${esc(q.text)}<em>✔ ${esc(q.correct)}</em></div>`).join('')}</div>
+    <div class="actions"><button class="btn" id="go">Opnieuw proberen →</button></div></div>`;
+  G.answered = false;
+  const goBtn = document.getElementById('go');
+  goBtn.onclick = () => { G.queue = shuffle(list); G.wrongNow = []; G.idx = 0; G.round++; question(); };
+  goBtn.focus();
+}
+
+function finish(){
+  const firstTry = G.total - G.missedEver.size;
+  const pct = Math.round(firstTry / G.total * 100);
+  const st = stars(pct);
+  const all = cdata(); const prev = all[G.id]||{};
+  const newBest = prev.points==null || G.points > prev.points;
+  all[G.id] = { points: Math.max(G.points, prev.points||0), stars: Math.max(st, prev.stars||0) };
+  csave(all);
+  const msg = pct===100 ? 'Foutloos – perfect! 🏆' : pct>=90 ? 'Uitstekend! 🎉' : pct>=70 ? 'Goed bezig! 👍' : 'Je kwam er door – nog even oefenen! 💪';
+  $app.innerHTML = `<div class="q center">
+    <div class="big">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
+    <h2>${msg}</h2>
+    <div class="score">${G.points} punten</div>
+    ${newBest?'<div class="sub">Nieuw record voor deze reeks!</div>':''}
+    <div class="stats">
+      <div class="stat"><b>${firstTry}/${G.total}</b><span>meteen juist (${pct}%)</span></div>
+      <div class="stat"><b>${G.round-1}</b><span>${G.round===2?'herhaling nodig':'herhalingen nodig'}</span></div>
+      <div class="stat"><b>${G.bestStreak}</b><span>beste reeks op rij</span></div>
+    </div>
+    <div class="actions"><button class="btn" id="again">Opnieuw spelen</button><button class="btn ghost" id="menu">Alle reeksen</button></div></div>`;
+  document.getElementById('again').onclick = () => start(G.id);
+  document.getElementById('menu').onclick = courseHome;
+}
+
+document.addEventListener('keydown', e => {
+  if (!G || !document.querySelector('.opt')) return;
+  if (!G.answered && ['1','2','3','4'].includes(e.key)){ const i=+e.key-1; if (i<G.opts.length) answer(i); }
+});
+
+route();
+if (syncOn() && users.current()) syncPull(users.current()).then(r => { if (r.status==='ok' && !G) route(); }).catch(() => setSyncState('⚠ niet online bewaard'));
+</script>
+</body>
+</html>
