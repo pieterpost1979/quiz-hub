@@ -73,6 +73,13 @@
   .review{text-align:left;margin:16px 0 22px;display:grid;gap:8px}
   .rv{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
   .rv em{display:block;color:var(--good);font-style:normal;margin-top:3px}
+  .rv.ko{border-color:var(--bad)}
+  .rv.ok{border-color:var(--good);opacity:.85}
+  .rv .yours{display:block;color:var(--bad);margin-top:3px}
+  .rv .why{display:block;color:var(--muted);margin-top:3px}
+  .opt.sel{border-color:var(--accent,#6aa9ff);background:rgba(106,169,255,.16)}
+  .modes{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:18px 0}
+  .modes .card{text-align:left}
   .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .hidden{display:none!important}
   .userbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-bottom:10px;color:var(--muted);font-size:14px}
@@ -881,7 +888,7 @@ function courseHome(){
   const ppct = Math.round(done/C.all.length*100);
   let html = `${userBarHtml()}<div class="crumb"><a id="back">← Alle cursussen</a></div>
     <h1>${esc(C.title)} <span>Quiz</span></h1>
-    <p class="sub">${esc(C.subtitle||'')}. Kies een reeks. Fout beantwoorde vragen komen aan het einde van de reeks opnieuw, tot je ze allemaal juist hebt.</p>
+    <p class="sub">${esc(C.subtitle||'')}. Kies een reeks en daarna een modus: leren (meteen feedback) of test (resultaat op het einde). Fout beantwoorde vragen komen opnieuw, tot je ze allemaal juist hebt.</p>
     ${warnHtml()}
     <div class="prog"><div class="ptop"><span><b>Jouw voortgang</b> · ${done} van ${C.all.length} vragen beheerst</span><b>${ppct}%</b></div>
       <div class="bar" style="margin:8px 0 0"><i style="width:${ppct}%"></i></div>
@@ -906,7 +913,23 @@ function courseHome(){
 }
 
 /* ============ SPEL ============ */
-function start(id){
+function modeScreen(id){
+  G = null;
+  $app.innerHTML = `${userBarHtml()}<div class="crumb"><a id="back">← Terug naar de reeksen</a></div>
+    <h1>Kies een <span>modus</span></h1>
+    <div class="modes">
+      <button class="card" data-m="learn"><div class="n">Leermodus</div><div class="t">📖 Meteen feedback</div>
+        <div class="m"><span>Na elke vraag zie je direct of het juist of fout is, met uitleg. Foute vragen komen op het einde opnieuw.</span></div></button>
+      <button class="card" data-m="test"><div class="n">Testmodus</div><div class="t">📝 Resultaat op het einde</div>
+        <div class="m"><span>Je ziet pas op het einde welke vragen juist waren. Foute vragen krijg je met uitleg te zien en komen daarna opnieuw.</span></div></button>
+    </div>`;
+  document.getElementById('back').onclick = courseHome;
+  $app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => start(id, b.dataset.m));
+  bindUserBar();
+}
+
+function start(id, mode){
+  if (!mode) return modeScreen(id);
   let title, qs;
   if (id==='mix'){ title='Mix'; qs = shuffle(C.all).slice(0, MIX_SIZE); }
   else if (id==='weak'){
@@ -916,10 +939,11 @@ function start(id){
     if (!qs.length) return courseHome();
   }
   else { const s = C.series.find(x=>x.id===id); title = s.title; qs = shuffle(s.q); }
-  G = { id, title, total:qs.length, queue:qs, idx:0, round:1, wrongNow:[], missedEver:new Set(),
-        points:0, streak:0, bestStreak:0, answered:false, current:null, opts:[] };
+  G = { id, title, mode, total:qs.length, queue:qs, idx:0, round:1, wrongNow:[], missedEver:new Set(),
+        points:0, streak:0, bestStreak:0, answered:false, current:null, opts:[], log:[] };
   question();
 }
+const hidden = () => G.mode==='test' && G.round===1;   // testmodus: geen feedback in de eerste ronde
 
 function question(){
   const q = G.queue[G.idx];
@@ -930,10 +954,10 @@ function question(){
     <div class="topbar">
       <button class="btn ghost" id="quit">← Reeksen</button>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <span class="pill">${esc(G.title)}</span>
+        <span class="pill">${esc(G.title)} · ${G.mode==='test'?'📝 Test':'📖 Leren'}</span>
         <span class="pill ${G.round>1?'round2':''}">${G.round===1?'Ronde 1':'Herhaling '+(G.round-1)}: <b>${G.idx+1}/${G.queue.length}</b></span>
-        <span class="pill">🔥 <b>${G.streak}</b></span>
-        <span class="pill">Punten <b>${G.points}</b></span>
+        ${hidden()?'':`<span class="pill">🔥 <b>${G.streak}</b></span>
+        <span class="pill">Punten <b>${G.points}</b></span>`}
       </div>
     </div>
     <div class="bar"><i style="width:${pct}%"></i></div>
@@ -955,6 +979,15 @@ function answer(i){
   const q = G.current, ok = G.opts[i].ok;
   recordQ(q.id, ok);
   const btns = [...$app.querySelectorAll('.opt')];
+  if (hidden()){
+    // testmodus: geen feedback, antwoord bewaren en meteen verder
+    G.log.push({q, picked:G.opts[i].t, ok});
+    if (ok){ G.points += 100 + 10*Math.min(G.streak,5); G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak); }
+    else { G.streak = 0; G.wrongNow.push(q); G.missedEver.add(q.id); }
+    btns.forEach((b,k) => { b.disabled = true; b.classList.add(k===i ? 'sel' : 'dim'); });
+    setTimeout(next, 350);
+    return;
+  }
   btns.forEach((b,k) => { b.disabled = true; if (G.opts[k].ok) b.classList.add('good'); else if (k===i) b.classList.add('bad'); else b.classList.add('dim'); });
   const fb = document.getElementById('fb');
   if (ok){
@@ -977,8 +1010,31 @@ function next(){
   if (!G.answered) return;
   G.idx++;
   if (G.idx < G.queue.length) return question();
+  if (G.mode==='test' && G.round===1) return testReview();
   if (G.wrongNow.length) return retryScreen();
   finish();
+}
+
+function testReview(){
+  const good = G.log.filter(x => x.ok).length, bad = G.log.filter(x => !x.ok);
+  const pct = Math.round(good / G.total * 100);
+  const row = x => x.ok
+    ? `<div class="rv ok">✔ ${esc(x.q.text)}<em>${esc(x.q.correct)}</em></div>`
+    : `<div class="rv ko">✘ ${esc(x.q.text)}<span class="yours">Jouw antwoord: ${esc(x.picked)}</span><em>Juist: ${esc(x.q.correct)}</em><span class="why">Uitleg: ${esc(x.q.why)}</span></div>`;
+  $app.innerHTML = `<div class="q center">
+    <div class="big">📝</div>
+    <h2>Resultaat van de test</h2>
+    <div class="score">${good} / ${G.total} juist (${pct}%)</div>
+    <p class="sub">${bad.length ? `Je had <b>${bad.length}</b> ${bad.length===1?'vraag':'vragen'} fout. Lees de uitleg hieronder: ${bad.length===1?'die komt':'die komen'} daarna opnieuw.` : 'Alles juist!'}</p>
+    <div class="review">${bad.map(row).join('')}${G.log.filter(x=>x.ok).map(row).join('')}</div>
+    <div class="actions">${bad.length ? '<button class="btn" id="go">Foute vragen opnieuw proberen →</button>' : '<button class="btn" id="go">Afronden →</button>'}</div></div>`;
+  G.answered = false;
+  const goBtn = document.getElementById('go');
+  goBtn.onclick = () => {
+    if (!G.wrongNow.length) return finish();
+    G.queue = shuffle(G.wrongNow); G.wrongNow = []; G.idx = 0; G.round++; question();
+  };
+  goBtn.focus();
 }
 
 function retryScreen(){
@@ -1015,7 +1071,7 @@ function finish(){
       <div class="stat"><b>${G.bestStreak}</b><span>beste reeks op rij</span></div>
     </div>
     <div class="actions"><button class="btn" id="again">Opnieuw spelen</button><button class="btn ghost" id="menu">Alle reeksen</button></div></div>`;
-  document.getElementById('again').onclick = () => start(G.id);
+  document.getElementById('again').onclick = () => start(G.id, G.mode);
   document.getElementById('menu').onclick = courseHome;
 }
 
