@@ -1547,6 +1547,58 @@ COURSES.push({
   ["Wat is een Access Control List (ACL)?","Een lijst met regels die verkeer toelaat of blokkeert op een router",["Een lijst van alle IP-adressen in een netwerk","Een lijst van VLAN's op een switch","Een lijst van gebruikers met wachtwoorden"],"Regels worden van boven naar onder gecontroleerd."],
  ]},
 
+ { title:"Subnetten · VLSM en berekeningen", qs:[
+  ["Wat is VLSM?","Subnetten van verschillende grootte gebruiken binnen één netwerkblok",["Alle subnetten even groot maken","Een protocol om subnetmaskers te versleutelen","Een methode om VLAN's te nummeren"],"Zo verspil je minder adressen."],
+  ["Hoeveel hosts heeft een /27 maximaal?","30",["32","28","62"],"5 hostbits geven 32 adressen, min netwerk- en broadcastadres."],
+  ["Wat is het subnetmasker van een /27?","255.255.255.224",["255.255.255.192","255.255.255.240","255.255.255.128"],"27 bits: laatste octet 11100000 = 224."],
+  ["Welke blokgrootte heeft een /28 in het laatste octet?","16",["8","32","4"],"Subnetten starten op .0, .16, .32, ..."],
+  ["Tot welk subnet hoort 192.168.1.70/26?","192.168.1.64/26",["192.168.1.0/26","192.168.1.128/26","192.168.1.70/26"],"Blokken van 64: 0, 64, 128, 192."],
+  ["Wat is het broadcastadres van 192.168.1.64/26?","192.168.1.127",["192.168.1.126","192.168.1.128","192.168.1.255"],"Het volgende subnet begint op .128."],
+  ["Je hebt 50 hosts nodig in een subnet. Welk is het kleinste geschikte prefix?","/26",["/27","/25","/28"],"/26 geeft 62 bruikbare adressen, /27 maar 30."],
+  ["Welke prefix gebruik je voor een link tussen twee routers?","/30 (of /31)",["/24","/28","/16"],"Er zijn maar twee hostadressen nodig."],
+  ["Waarom begin je bij VLSM met het grootste subnet?","Zo past elk volgend subnet netjes binnen de uitlijning van het blok",["Omdat grote subnetten sneller zijn","Omdat routers dat verplicht stellen","Omdat het minder IP-adressen kost aan DHCP"],"Je werkt van groot naar klein."],
+  ["Wat is een wildcardmasker bij 255.255.255.0?","0.0.0.255",["255.0.0.0","0.0.255.255","255.255.255.255"],"Het is de omgekeerde waarde, gebruikt in ACL's."],
+ ]},
+
+ { title:"Routering · Basis en statische routes", qs:[
+  ["Wat doet een router als er geen passende route in de tabel staat?","Het pakket wordt verwijderd, tenzij er een standaardroute is",["Het pakket wordt naar alle poorten gestuurd","Het pakket wordt teruggestuurd naar de zender zonder melding","Het pakket wordt opgeslagen tot er een route is"],"De zender krijgt een ICMP-melding."],
+  ["Wat is een standaardroute?","Een route die gebruikt wordt als geen specifiekere route past (0.0.0.0/0)",["Een route naar het eigen subnet","Een route die enkel voor ICMP geldt","Een route die automatisch verdwijnt"],"Ze wijst vaak naar de provider."],
+  ["Welk commando maakt een statische standaardroute via 10.0.0.2?","ip route 0.0.0.0 0.0.0.0 10.0.0.2",["route default 10.0.0.2 static","ip default-gateway 0.0.0.0 10.0.0.2","network 0.0.0.0 10.0.0.2"],"ip default-gateway gebruik je op een switch."],
+  ["Wat betekent de code C in show ip route?","Directly connected: rechtstreeks verbonden netwerk",["Configured by admin","Cached route","Closed route"],"S staat voor statisch, L voor local."],
+  ["Wat is de standaard administratieve afstand van een statische route?","1",["0","90","110"],"Lager is betrouwbaarder. Een verbonden netwerk heeft 0, OSPF 110."],
+  ["Wat is het verschil tussen statische en dynamische routering?","Dynamisch leert routes automatisch via routingprotocollen, statisch stelt de beheerder zelf in",["Statisch past zich automatisch aan, dynamisch niet","Statisch werkt alleen met IPv6","Dynamisch kan geen netwerken delen"],"Statisch is eenvoudig voor kleine netwerken."],
+  ["Wat is een next hop?","Het volgende apparaat op het pad naar de bestemming",["De laatste router voor de bestemming","De snelste interface van de router","Het eerste subnet op het pad"],"Je geeft het IP-adres van de buurrouter op."],
+  ["Wat is router-on-a-stick?","Eén fysieke routerinterface met subinterfaces voor routering tussen VLAN's",["Een router zonder switch","Een router met één statische route","Een router die enkel via draadloos werkt"],"De switchpoort ernaartoe is een trunk."],
+  ["Welke encapsulatie stel je in op een subinterface?","encapsulation dot1q <VLAN-nummer>",["encapsulation ppp","encapsulation hdlc vlan","switchport mode trunk"],"Daarna geef je een IP-adres als gateway van dat VLAN."],
+  ["Wat toont het commando show ip route?","De routeringstabel van de router",["De MAC-adrestabel","De ARP-cache","De lijst met VLAN's"],"Gebruik show ipv6 route voor IPv6."],
+ ]},
+
+ { title:"NAT, ACL's en draadloos", qs:[
+  ["Wat is PAT (NAT overload)?","Meerdere private hosts delen één publiek adres met verschillende poortnummers",["Elke host krijgt een eigen publiek adres","Poorten worden gesloten voor privéverkeer","Pakketten worden versleuteld met poortnummers"],"Dit is de meest gebruikte vorm van NAT."],
+  ["Wat is het 'inside global'-adres in NAT?","Het publieke adres waarmee een interne host naar buiten verschijnt",["Het private adres van de host","Het adres van de externe server","Het adres van de interne router"],"Het 'inside local' adres is het private."],
+  ["Hoe werkt een ACL-regel in volgorde?","De eerste regel die past wordt toegepast, daarna stopt de controle",["Alle regels worden toegepast en de laatste wint","Alleen de laatste regel telt","De regel met het hoogste nummer wint altijd"],"Specifieke regels horen boven algemene."],
+  ["Wat staat er onzichtbaar aan het einde van elke ACL?","Een impliciete deny any",["Een impliciete permit any","Een impliciete log","Niets, de ACL eindigt open"],"Verkeer dat niet expliciet is toegestaan wordt geweigerd."],
+  ["Waar plaats je een standaard ACL (die enkel op bron-IP filtert) het best?","Zo dicht mogelijk bij de bestemming",["Zo dicht mogelijk bij de bron","Op elke interface van het netwerk","Enkel op de switch"],"Een uitgebreide ACL plaats je dicht bij de bron."],
+  ["Welk commando past ACL 10 toe op inkomend verkeer van een interface?","ip access-group 10 in",["access-list 10 apply in","ip acl 10 inbound","interface access 10 in"],"ip access-group gebruik je op de interface."],
+  ["Wat betekent SSID?","De naam van een draadloos netwerk",["Het wachtwoord van het netwerk","Het MAC-adres van het access point","De frequentie van het netwerk"],"Service Set Identifier."],
+  ["Welke wifi-beveiliging is het sterkst?","WPA3",["WEP","Open netwerk","WPA"],"WEP is onveilig en verouderd."],
+  ["Waarom kies je op een druk 2,4 GHz-netwerk kanalen 1, 6 en 11?","Omdat deze elkaar niet overlappen",["Omdat ze de hoogste snelheid hebben","Omdat andere kanalen niet bestaan","Omdat ze versleuteld zijn"],"Overlappende kanalen veroorzaken storing."],
+  ["Wat is een DMZ?","Een afgeschermd netwerkdeel voor publiek bereikbare servers",["Een netwerk zonder firewall","Een VLAN voor beheerders","Een draadloos gastnetwerk"],"Het houdt het interne netwerk gescheiden."],
+ ]},
+
+ { title:"Probleemoplossing en beveiliging", qs:[
+  ["Welke aanpak kies je bij netwerkproblemen die van onder naar boven werken?","Bottom-up: begin bij de fysieke laag",["Top-down: begin bij de applicatielaag","Divide-and-conquer: begin bij laag 4","Willekeurig proberen"],"Controleer eerst kabels en poorten."],
+  ["Een host kan lokale hosts bereiken maar niet het internet. Wat controleer je eerst?","De standaardgateway",["De kleur van de kabel","Het MAC-adres van de switch","Het aantal VLAN's"],"Lokale hosts zijn bereikbaar zonder gateway."],
+  ["Wat toont show interfaces als 'line protocol is down'?","Een probleem op laag 2, zoals een foute encapsulatie of ontbrekende keepalives",["Dat de interface administratief uit staat","Dat het IP-adres ontbreekt","Dat DHCP is uitgevallen"],"Bij 'interface is down' is er meestal een laag-1-probleem."],
+  ["Wat is een man-in-the-middle-aanval?","Een aanvaller zit tussen twee partijen en leest of wijzigt hun verkeer",["Een aanval die een server uitschakelt","Een virus op een e-mailbijlage","Een aanval op een kabel"],"Versleuteling beperkt het risico."],
+  ["Welke maatregel beschermt tegen het raden van wachtwoorden?","Sterke wachtwoorden en een limiet op foute pogingen",["Een grotere harde schijf","Een snellere switch","Een extra netwerkkabel"],"MFA helpt extra."],
+  ["Wat is het principe 'least privilege'?","Gebruikers krijgen enkel de rechten die ze nodig hebben",["Alle gebruikers krijgen beheerrechten","Alleen beheerders mogen inloggen","Rechten worden nooit aangepast"],"Dit beperkt de schade bij misbruik."],
+  ["Wat doet het commando show cdp neighbors?","Het toont rechtstreeks verbonden Cisco-apparaten",["Het toont alle hosts op internet","Het toont de routeringstabel","Het toont de DHCP-leases"],"CDP is een Cisco-protocol voor buuropsporing; LLDP is de open variant."],
+  ["Wat is NTP?","Een protocol om de klok van apparaten te synchroniseren",["Een protocol voor bestandsoverdracht","Een protocol voor e-mail","Een protocol voor routering"],"Juiste tijd is belangrijk voor logs."],
+  ["Wat doet syslog?","Logmeldingen van apparaten verzamelen op een centrale server",["IP-adressen toewijzen","Pakketten routeren","Wachtwoorden versleutelen"],"Ernst loopt van 0 (emergency) tot 7 (debug)."],
+  ["Waarom maak je een back-up van de configuratie van een router?","Om na een defect of fout snel te kunnen herstellen",["Omdat het IOS anders niet werkt","Omdat het verplicht is voor DHCP","Omdat de poorten anders sluiten"],"Gebruik bijvoorbeeld copy running-config tftp."],
+ ]},
+
  ]
 });
 
