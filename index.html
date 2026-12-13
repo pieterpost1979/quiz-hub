@@ -1638,6 +1638,63 @@ function schedulePush(){ if (!syncOn()) return; clearTimeout(syncTimer); syncTim
 
 const mastered = r => !!r && r.run>=2;   // beheerst = 2x juist op rij
 
+/* ---- eigen (privé) vragen: staan alleen in localStorage van dit toestel, nooit in de publieke site ----
+   Tekstformaat:  # Cursustitel  /  ## Reekstitel  /  vraag  /  + juist  /  - fout  /  = uitleg (optioneel)  /  lege regel tussen vragen */
+const CUSTOM_KEY = 'quizhub-custom';
+function parseCustom(txt){
+  const out = []; let course = null, series = null, q = null;
+  const flush = () => { if (q && q.text && q.correct && q.wrong.length>=2){ if (!series){ series = {title:'Vragen', qs:[]}; course.series.push(series); } series.qs.push([q.text,q.correct,q.wrong,q.why||'']); } q = null; };
+  for (let raw of txt.split(/\r?\n/)){
+    const l = raw.trim();
+    if (/^##\s+/.test(l)){ flush(); if (!course) course = {title:'Eigen vragen', series:[]}, out.push(course); series = {title:l.replace(/^##\s+/,''), qs:[]}; course.series.push(series); }
+    else if (/^#\s+/.test(l)){ flush(); course = {title:l.replace(/^#\s+/,''), series:[]}; out.push(course); series = null; }
+    else if (!l){ flush(); }
+    else {
+      if (!course){ course = {title:'Eigen vragen', series:[]}; out.push(course); }
+      if (l[0]==='+') (q = q||{wrong:[]}).correct = l.slice(1).trim();
+      else if (l[0]==='-' && q) q.wrong.push(l.slice(1).trim());
+      else if (l[0]==='=' && q) q.why = l.slice(1).trim();
+      else { flush(); q = {text:l, wrong:[]}; }
+    }
+  }
+  flush();
+  return out.filter(c => c.series.some(s => s.qs.length));
+}
+function loadCustom(){
+  const list = lsGet(CUSTOM_KEY, []);
+  list.forEach((c,i) => COURSES.push({ id:'eigen-'+i, title:c.title, subtitle:'Privé · alleen op dit toestel', icon:'🔒', custom:true, idx:i, series:c.series.filter(s => s.qs.length) }));
+}
+function importCustom(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    const found = parseCustom(String(rd.result));
+    if (!found.length){ alert('Geen geldige vragen gevonden. Controleer het formaat (zie hieronder).'); return; }
+    const list = lsGet(CUSTOM_KEY, []);
+    found.forEach(c => { const k = list.findIndex(x => x.title===c.title); if (k>=0) list[k] = c; else list.push(c); });
+    lsSet(CUSTOM_KEY, list); location.reload();
+  };
+  rd.readAsText(file);
+}
+function customHtml(){
+  const mine = COURSES.filter(c => c.custom);
+  return `<div class="backup"><b>🔒 Eigen vragen toevoegen (privé)</b>
+    <p>Laad een tekstbestand met je eigen vragen. Ze blijven alleen in deze browser staan en gaan nooit naar GitHub of de publieke site.</p>
+    <p style="font-size:13px;color:var(--muted)">Formaat: <code># Cursustitel</code>, <code>## Reekstitel</code>, dan per vraag: de vraag op een regel, <code>+ juist antwoord</code>, <code>- fout antwoord</code> (minstens 2), optioneel <code>= uitleg</code>, en een lege regel tussen vragen.</p>
+    <div class="actions" style="justify-content:flex-start"><button class="btn ghost" id="cimp">⬆ Vragenbestand laden</button>
+      ${mine.map(c => `<button class="btn ghost" data-cdel="${c.idx}">🗑 ${esc(c.title)}</button>`).join('')}
+      <input type="file" id="cimpf" accept=".txt,.md,text/plain" class="hidden"></div></div>`;
+}
+function bindCustom(){
+  const b = document.getElementById('cimp'); if (!b) return;
+  b.onclick = () => document.getElementById('cimpf').click();
+  document.getElementById('cimpf').onchange = e => { if (e.target.files[0]) importCustom(e.target.files[0]); };
+  $app.querySelectorAll('[data-cdel]').forEach(x => x.onclick = () => {
+    if (!confirm('Deze eigen cursus van dit toestel verwijderen?')) return;
+    const list = lsGet(CUSTOM_KEY, []); list.splice(+x.dataset.cdel,1); lsSet(CUSTOM_KEY, list); location.reload();
+  });
+}
+loadCustom();
+
 /* ---- cursusdata klaarzetten + controleren ---- */
 COURSES.forEach(c => {
   c.series.forEach((s,i) => {
@@ -1807,10 +1864,10 @@ function hub(){
       <div class="bar sm"><i style="width:${pct}%"></i></div>
       <div class="m" style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted)"><span>${m}/${c.all.length} beheerst</span><span>${c.series.length} reeksen</span></div></button>`;
   });
-  html += `</div>${backupHtml()}`;
+  html += `</div>${customHtml()}${backupHtml()}`;
   $app.innerHTML = html;
   $app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => go('#/'+b.dataset.c));
-  bindBackup(); bindUserBar();
+  bindBackup(); bindCustom(); bindUserBar();
 }
 
 /* ============ CURSUS: REEKSEN ============ */
