@@ -1381,6 +1381,176 @@ COURSES.push({
 });
 
 </script>
+<script>
+/* Cursus: Networking Essentials (CCNA: Introduction to Networks).
+   Eigen Nederlandstalige vragen per thema, gebaseerd op algemene netwerkkennis (geen kopie van Cisco-materiaal).
+   Formaat per vraag: [vraag, juist antwoord, [fout, fout, fout], uitleg] */
+COURSES.push({
+ id:'networking-essentials',
+ title:'Networking Essentials (CCNA ITN)',
+ subtitle:'Netwerkbasis · OSI · Ethernet · IPv4/IPv6 · Subnetten · Switching · Beveiliging',
+ icon:'🌐',
+ series:[
+
+ { title:"Netwerken · Basis en apparaten", qs:[
+  ["Welk type netwerk verbindt apparaten in één gebouw of campus?","LAN (Local Area Network)",["WAN, dat enkel via satelliet werkt","PAN, dat enkel met bekabeling werkt","SAN, dat enkel voor telefonie dient"],"Een WAN verbindt locaties over een groter gebied, vaak via een provider."],
+  ["Wat is het verschil tussen intranet en extranet?","Een intranet is intern voor één organisatie, een extranet geeft beperkte toegang aan externe partijen",["Een intranet is publiek en een extranet is intern","Beide zijn precies hetzelfde onder twee namen","Een extranet werkt enkel zonder internetverbinding"],"Het internet is het publieke wereldwijde netwerk."],
+  ["Wat doet een switch in een LAN?","Hij stuurt frames door naar het juiste poortadres op basis van MAC-adressen",["Hij vertaalt domeinnamen naar IP-adressen voor alle hosts","Hij zet private IP-adressen om naar publieke IP-adressen","Hij versleutelt al het verkeer tussen de hosts onderling"],"Een switch werkt op laag 2 van het OSI-model."],
+  ["Wat doet een router?","Hij verbindt verschillende netwerken en kiest het pad voor pakketten op basis van IP-adressen",["Hij versterkt enkel het signaal in een kabel op laag 1","Hij koppelt poorten van één LAN op MAC-adres","Hij bewaart webpagina's om ze sneller aan te bieden"],"Een router werkt op laag 3."],
+  ["Wat is het doel van een firewall?","Verkeer toelaten of blokkeren op basis van regels",["De snelheid van de internetverbinding verhogen","IP-adressen automatisch verdelen onder de hosts","Draadloze signalen uitzenden naar clients"],"Firewalls bestaan als hardware en als software."],
+  ["Wat is een toegangspunt (access point)?","Een apparaat dat draadloze clients met het bekabelde netwerk verbindt",["Een apparaat dat DNS-namen vertaalt","Een apparaat dat IP-adressen uitdeelt met DHCP","Een apparaat dat alleen glasvezel kan lezen"],"Het combineert vaak met een router in thuisgebruik."],
+  ["Welke netwerktopologie heeft één centraal apparaat waar alle hosts op aansluiten?","Stertopologie",["Bustopologie met één gedeelde kabel","Ringtopologie waarbij elke host twee buren heeft","Volledig vermaasde topologie zonder centraal apparaat"],"De meeste moderne LAN's zijn sterren met een switch in het midden."],
+  ["Wat betekent bandbreedte?","De maximale hoeveelheid data die per seconde over een verbinding kan",["De werkelijke snelheid die een gebruiker op een bepaald moment haalt","De tijd die een pakket nodig heeft tot de bestemming","Het aantal hosts dat een netwerk kan bevatten"],"De werkelijke snelheid heet throughput."],
+  ["Wat is latency?","De vertraging die data nodig heeft om van bron naar bestemming te komen",["De hoeveelheid data per seconde op de link","Het aantal verloren pakketten per minuut","De grootte van een frame in bytes"],"Ping meet de round-trip-tijd."],
+  ["Wat betekent QoS?","Quality of Service: verkeer prioriteit geven zodat bijvoorbeeld spraak niet vertraagt",["Queue of Switches: een lijst van aangesloten switches","Quick Open Session: snel een verbinding opzetten","Quality of Signal: de sterkte van het draadloze signaal"],"Spraak en video zijn gevoelig voor vertraging."],
+ ]},
+
+ { title:"Netwerken · Cisco IOS en configuratie", qs:[
+  ["Welke modus van Cisco IOS geeft toegang tot beperkte opdrachten (prompt Router>)?","User EXEC-modus",["Global configuration-modus","Interface configuration-modus","ROMMON-modus"],"Met enable ga je naar de privileged EXEC-modus (Router#)."],
+  ["Welk commando schakelt over van user EXEC naar privileged EXEC?","enable",["configure terminal","login","privileged"],"De prompt verandert van > naar #."],
+  ["Welk commando opent de globale configuratiemodus?","configure terminal",["config global","enable config","setup terminal"],"Vanuit privileged EXEC."],
+  ["Welk commando zet de hostnaam van een toestel op S1?","hostname S1",["name S1","set hostname S1","device-name S1"],"Uitvoeren in global configuration mode."],
+  ["Welk commando versleutelt alle wachtwoorden in de running-config met een eenvoudige codering?","service password-encryption",["enable secret encrypt","password encrypt all","crypto password on"],"enable secret gebruikt een sterkere hash."],
+  ["Welk commando slaat de huidige configuratie op zodat ze na een herstart bewaard blijft?","copy running-config startup-config",["copy startup-config running-config","save config flash","write memory erase"],"Je kan ook write memory gebruiken."],
+  ["Waar staat de configuratie die momenteel in gebruik is?","In het RAM-geheugen (running-config)",["In het NVRAM (startup-config)","In het ROM van het toestel","In het flashgeheugen als IOS-image"],"Bij een herstart gaat de running-config verloren als ze niet is opgeslagen."],
+  ["Welk commando toont de IP-gegevens en status van alle interfaces in een korte tabel?","show ip interface brief",["show running-config interface","show interfaces status all","show ip route summary"],"Handig om up/down snel te zien."],
+  ["Wat betekent de status 'administratively down'?","De interface is met het commando shutdown uitgeschakeld",["De kabel is losgekoppeld","De buur is niet bereikbaar","De interface heeft geen IP-adres"],"Met no shutdown schakel je ze in."],
+  ["Welk commando stelt een banner in die bij het aanmelden getoond wordt?","banner motd",["banner login-text","message of the day set","motd enable"],"Gebruik dit voor een waarschuwing aan ongeautoriseerde gebruikers."],
+ ]},
+
+ { title:"OSI en TCP/IP · Lagen en protocollen", qs:[
+  ["Hoeveel lagen heeft het OSI-model?","Zeven",["Vijf","Vier","Negen"],"Het TCP/IP-model heeft er vier of vijf."],
+  ["Welke laag van het OSI-model beheert IP-adressen en routering?","Laag 3, de netwerklaag",["Laag 2, de datalinklaag","Laag 4, de transportlaag","Laag 1, de fysieke laag"],"Laag 2 gebruikt MAC-adressen."],
+  ["Op welke laag werken TCP en UDP?","Laag 4, de transportlaag",["Laag 3, de netwerklaag","Laag 5, de sessielaag","Laag 7, de applicatielaag"],"Zij gebruiken poortnummers."],
+  ["Welk protocolpaar hoort bij de applicatielaag?","HTTP en DNS",["IP en ICMP","TCP en UDP","Ethernet en ARP"],"IP en ICMP horen bij de netwerklaag."],
+  ["Hoe heet de data-eenheid op de transportlaag bij TCP?","Segment",["Pakket","Frame","Bit"],"Laag 3: pakket, laag 2: frame, laag 1: bit."],
+  ["Hoe heet de data-eenheid op laag 2?","Frame",["Segment","Pakket","Datagram"],"Een frame bevat een header en trailer rond het pakket."],
+  ["Wat is encapsulatie?","Het toevoegen van headerinformatie per laag bij het verzenden van data",["Het versleutelen van de payload met een sleutel","Het comprimeren van data voor de verzending","Het opsplitsen van een bestand in gelijke blokken"],"Bij de ontvanger gebeurt het omgekeerde, decapsulatie."],
+  ["Wat is het voordeel van een gelaagd model?","Elke laag heeft een eigen taak, waardoor ontwerp en probleemoplossing eenvoudiger worden",["Alle protocollen worden automatisch sneller","Alle fabrikanten moeten hetzelfde protocol gebruiken","Het netwerk heeft geen apparaten meer nodig"],"Ook interoperabiliteit tussen fabrikanten wordt makkelijker."],
+  ["Welk protocol gebruikt een host om de MAC-adres bij een bekend IPv4-adres op te vragen?","ARP",["DNS","DHCP","ICMP"],"ARP werkt binnen het lokale netwerk."],
+  ["Wat is een poortnummer?","Een nummer dat aangeeft voor welke applicatie of service de data bedoeld is",["Het fysieke aantal aansluitingen op een switch","Het hostgedeelte van een IP-adres","De snelheid van de netwerkkaart"],"HTTP gebruikt standaard poort 80, HTTPS 443."],
+  ["Wat is het verschil tussen TCP en UDP?","TCP is betrouwbaar en verbindingsgericht, UDP is sneller zonder garantie van aflevering",["TCP is zonder verbinding, UDP is betrouwbaar","TCP werkt enkel op laag 3, UDP op laag 4","Beide geven altijd een bevestiging van ontvangst"],"UDP wordt gebruikt voor spraak en DNS-aanvragen."],
+  ["Wat is de TCP three-way handshake?","SYN, SYN-ACK, ACK om een verbinding op te zetten",["GET, POST, DELETE om een pagina op te vragen","DISCOVER, OFFER, REQUEST om een IP-adres te krijgen","HELLO, DEAD, UPDATE om routes te delen"],"Pas daarna wordt applicatiedata uitgewisseld."],
+ ]},
+
+ { title:"Fysieke laag en media", qs:[
+  ["Welke kabel gebruikt licht om data te versturen?","Glasvezel",["Koperen UTP","Coaxiale kabel","Seriële kabel"],"Glasvezel heeft geen last van elektromagnetische storing."],
+  ["Wat betekent UTP?","Unshielded Twisted Pair",["Unified Transfer Protocol","Universal Terminal Port","Unlimited Transport Path"],"De draadparen zijn getwist om storing te verminderen."],
+  ["Wat is de maximale lengte van een UTP-segment in Ethernet?","100 meter",["10 meter","500 meter","2 kilometer"],"Voor grotere afstanden gebruik je glasvezel of een repeater/switch."],
+  ["Welk type kabel verbindt twee verschillende apparaten, zoals een pc en een switch?","Straight-through",["Rollover","Crossover","Console"],"Voor gelijke apparaten, zoals switch naar switch, gebruikte men vroeger een crossover."],
+  ["Waarvoor dient een rollover-kabel?","Om via de consolepoort een toestel te beheren",["Om twee switches te verbinden","Om glasvezel te herstellen","Om een access point van stroom te voorzien"],"Moderne laptops gebruiken een USB-naar-consoleadapter."],
+  ["Wat is PoE?","Power over Ethernet: voeding via de netwerkkabel",["Protocol over Ethernet: een extra protocol","Packet over Edge: pakketten sturen via de rand","Port of Entry: de ingang van het netwerk"],"Handig voor access points en IP-telefoons."],
+  ["Wat is het voordeel van singlemode glasvezel?","Grotere afstanden met één lichtbundel",["Goedkoper dan UTP","Werkt zonder connectoren","Heeft meerdere kernen voor extra snelheid op korte afstand"],"Multimode is bedoeld voor kortere afstanden."],
+  ["Wat is een bekende bron van storing voor koperen kabels?","EMI, elektromagnetische interferentie",["Een te hoge luchtvochtigheid in de serverruimte","Een te lage hoeveelheid RAM in de switch","Een foutieve DNS-instelling"],"Twisted pairs en afscherming beperken EMI."],
+  ["Welke frequentieband is typisch voor wifi naast 5 GHz?","2,4 GHz",["900 MHz","60 kHz","10 GHz"],"2,4 GHz heeft een groter bereik maar meer storing."],
+  ["Wat bepaalt duplex?","Of een link tegelijk kan zenden en ontvangen (full) of om beurten (half)",["Het aantal VLAN's op een poort","De lengte van de kabel","De prioriteit van het verkeer"],"Moderne switchverbindingen werken full duplex."],
+ ]},
+
+ { title:"Ethernet en MAC-adressen", qs:[
+  ["Hoeveel bits heeft een MAC-adres?","48 bits",["32 bits","64 bits","128 bits"],"Het wordt weergegeven als 12 hexadecimale cijfers."],
+  ["Wat bevatten de eerste 24 bits van een MAC-adres?","De OUI, een code van de fabrikant",["Het netwerkgedeelte van het IP-adres","De poort van de switch","Het VLAN-nummer"],"De laatste 24 bits zijn door de fabrikant toegewezen."],
+  ["Wat is het broadcast-MAC-adres?","FF:FF:FF:FF:FF:FF",["00:00:00:00:00:00","01:00:5E:00:00:01","AA:AA:AA:AA:AA:AA"],"Elke host op het LAN verwerkt zo'n frame."],
+  ["Wat doet een switch met een frame waarvan het doel-MAC-adres onbekend is?","Hij stuurt het frame naar alle poorten behalve de ontvangstpoort",["Hij gooit het frame weg","Hij stuurt het frame terug naar de zender","Hij vraagt het adres aan de router"],"Dit heet flooding."],
+  ["Hoe leert een switch MAC-adressen?","Door het bron-MAC-adres van binnenkomende frames in de MAC-adrestabel te noteren",["Door een DHCP-aanvraag te sturen","Door de router te bevragen","Door het IP-adres te vertalen met DNS"],"Het adres wordt gekoppeld aan de poort waarop het binnenkwam."],
+  ["Wat is de FCS in een Ethernet-frame?","Een controlewaarde om transmissiefouten op te sporen",["Het adres van de bestemming","Het protocolnummer van de bovenliggende laag","De prioriteit van het frame"],"Ze staat in de trailer van het frame."],
+  ["Wat is een collision domain?","Een gebied waarin frames met elkaar kunnen botsen",["Een groep switches in één VLAN","Een bereik van IP-adressen","Een netwerk met meerdere routers"],"Elke switchpoort is een eigen collision domain."],
+  ["Wat is een broadcast domain?","Het gebied waarin een broadcast-frame alle hosts bereikt",["Een gebied met één kabeltype","Een VLAN zonder switch","Een lijst van MAC-adressen"],"Routers en VLAN's begrenzen broadcast domains."],
+  ["Welk commando toont de MAC-adrestabel van een Cisco-switch?","show mac address-table",["show arp","show ip route","show vlan brief"],"Je ziet er MAC-adres, VLAN en poort."],
+  ["Wat is een unicast?","Verkeer van één zender naar één ontvanger",["Verkeer naar alle hosts van het netwerk","Verkeer naar een groep geabonneerde hosts","Verkeer van meerdere zenders naar één ontvanger"],"Multicast gaat naar een groep, broadcast naar iedereen."],
+ ]},
+
+ { title:"Netwerklaag en ARP", qs:[
+  ["Wat doet de netwerklaag?","Ze adresseert hosts met IP-adressen en bepaalt het pad voor pakketten",["Ze regelt de fysieke aansluiting van kabels","Ze zorgt voor de betrouwbare aflevering met bevestigingen","Ze zet applicatiedata om naar een leesbaar formaat"],"Het IP-protocol werkt zonder verbinding en zonder garantie."],
+  ["Wat betekent 'connectionless' voor IP?","Elk pakket wordt onafhankelijk behandeld, zonder vooraf een verbinding op te zetten",["Er is geen netwerkkabel nodig","Elke host heeft geen IP-adres nodig","Pakketten worden altijd via hetzelfde pad verstuurd"],"Betrouwbaarheid regelt een hogere laag, zoals TCP."],
+  ["Wat is de standaardgateway van een host?","Het IP-adres van de router waarlangs verkeer naar andere netwerken gaat",["Het IP-adres van de DNS-server","Het MAC-adres van de switch","Het IP-adres van de DHCP-server"],"Zonder gateway bereikt de host enkel het eigen netwerk."],
+  ["Wanneer gebruikt een host het MAC-adres van de gateway als bestemming?","Wanneer het doel-IP-adres in een ander netwerk ligt",["Wanneer het doel-IP-adres in hetzelfde netwerk ligt","Alleen bij broadcastverkeer","Alleen bij verkeer naar de DNS-server"],"Het IP-adres blijft het adres van de uiteindelijke bestemming."],
+  ["Wat toont een routeringstabel?","Welke netwerken bereikbaar zijn en via welk volgende hop of welke interface",["Alle MAC-adressen binnen het LAN","Alle DNS-records van het domein","Alle open poorten van de host"],"show ip route toont ze op een Cisco-router."],
+  ["Wat betekent TTL in een IPv4-pakket?","Time To Live: het maximaal aantal routers dat het pakket mag passeren",["Total Transfer Length: de totale grootte van het pakket","Transport Timer Limit: de wachttijd van een sessie","Terminal Type Label: het type apparaat"],"Elke router verlaagt de waarde met 1, bij 0 wordt het pakket verwijderd."],
+  ["Wat doet het commando ping?","Het test de bereikbaarheid van een host met ICMP-echoberichten",["Het toont de route die een pakket volgt","Het vraagt het IP-adres bij een naam op","Het toont de MAC-adrestabel"],"tracert (Windows) of traceroute toont de route."],
+  ["Wat toont tracert?","Elke router (hop) tussen de bron en de bestemming",["De DNS-records van een domein","De ARP-cache van de host","De snelheid van de verbinding"],"Het gebruikt het verlopen van TTL om hops te ontdekken."],
+  ["Wat is de loopback-adres in IPv4?","127.0.0.1",["0.0.0.0","255.255.255.255","169.254.0.1"],"Het verwijst naar het eigen toestel."],
+  ["Wat is het APIPA-bereik in IPv4?","169.254.0.0/16",["10.0.0.0/8","172.16.0.0/12","192.168.0.0/16"],"Een host kiest zo'n adres als DHCP niet bereikbaar is."],
+ ]},
+
+ { title:"IPv4-adressering en subnetten", qs:[
+  ["Hoeveel bits heeft een IPv4-adres?","32 bits",["48 bits","64 bits","128 bits"],"Het wordt weergegeven als vier octetten."],
+  ["Wat is het subnetmasker 255.255.255.0 in prefixnotatie?","/24",["/16","/8","/30"],"24 bits zijn netwerkbits."],
+  ["Hoeveel bruikbare hostadressen heeft een /24-netwerk?","254",["256","255","253"],"Het netwerkadres en het broadcastadres zijn niet bruikbaar."],
+  ["Hoeveel bruikbare hostadressen heeft een /30-netwerk?","2",["4","6","1"],"Handig voor een punt-naar-puntlink tussen twee routers."],
+  ["Wat is het netwerkadres van 192.168.10.77/24?","192.168.10.0",["192.168.10.1","192.168.10.77","192.168.0.0"],"Zet alle hostbits op 0."],
+  ["Wat is het broadcastadres van 192.168.10.0/24?","192.168.10.255",["192.168.10.254","192.168.10.0","192.168.255.255"],"Zet alle hostbits op 1."],
+  ["Welke van deze adressen is een privéadres?","172.20.5.9",["172.32.5.9","11.20.5.9","192.169.1.1"],"172.16.0.0/12 loopt van 172.16.0.0 tot 172.31.255.255."],
+  ["Welke privéreeksen kent IPv4?","10.0.0.0/8, 172.16.0.0/12 en 192.168.0.0/16",["10.0.0.0/16, 172.0.0.0/8 en 192.0.0.0/24","127.0.0.0/8, 169.254.0.0/16 en 224.0.0.0/4","1.0.0.0/8, 100.0.0.0/8 en 200.0.0.0/8"],"Deze adressen worden niet op het internet gerouteerd."],
+  ["Waarvoor dient NAT?","Private adressen vertalen naar een publiek adres bij toegang tot het internet",["MAC-adressen vertalen naar IP-adressen","Domeinnamen vertalen naar IP-adressen","IPv6 vertalen naar MAC-adressen"],"Zo besparen organisaties publieke IPv4-adressen."],
+  ["Waarom wordt een netwerk opgesplitst in subnetten?","Om broadcastverkeer te beperken en het beheer en de beveiliging te verbeteren",["Om het aantal hosts te verhogen","Om kabels te besparen","Om de fabrikant van de switch te kunnen kiezen"],"Subnetten verminderen ook verspilling van adressen."],
+  ["Je leent 2 bits van het hostgedeelte van een /24. Hoeveel subnetten krijg je?","4",["2","8","16"],"2 bits geven 2^2 = 4 subnetten, met een /26-masker."],
+  ["Wat is het subnetmasker bij een /26?","255.255.255.192",["255.255.255.128","255.255.255.224","255.255.255.240"],"26 bits: 192 = 11000000 in het laatste octet."],
+  ["Wat is het binaire getal 11000000 in decimaal?","192",["128","224","240"],"128 + 64 = 192."],
+  ["Wat is de decimale waarde van het binaire 00001010?","10",["8","12","5"],"8 + 2 = 10."],
+  ["Wat is de hexadecimale waarde van decimaal 255?","FF",["EE","F0","AF"],"15 × 16 + 15 = 255."],
+ ]},
+
+ { title:"IPv6", qs:[
+  ["Hoeveel bits heeft een IPv6-adres?","128 bits",["32 bits","64 bits","256 bits"],"Het wordt weergegeven in hexadecimale groepen."],
+  ["Waarom is IPv6 ontwikkeld?","Omdat de IPv4-adressen opraken",["Omdat IPv4 geen routering ondersteunt","Omdat IPv4 geen poortnummers kent","Omdat IPv4 enkel voor kabels werkt"],"IPv6 biedt een enorme adresruimte."],
+  ["Hoe kan je 2001:0db8:0000:0000:0000:0000:0000:0001 inkorten?","2001:db8::1",["2001:db8:1","2001::db8::1","2001:db8:0:1"],"Leidende nullen mag je weglaten en één reeks opeenvolgende nulgroepen vervang je door ::."],
+  ["Hoe vaak mag :: in een IPv6-adres voorkomen?","Eén keer",["Twee keer","Zo vaak als nodig","Nooit"],"Anders is niet duidelijk hoeveel groepen weggelaten zijn."],
+  ["Wat is het link-local prefix in IPv6?","FE80::/10",["FC00::/7","2000::/3","FF00::/8"],"Link-local adressen werken enkel op de lokale link."],
+  ["Welk prefix gebruiken globale unicastadressen?","2000::/3",["FE80::/10","FF00::/8","::1/128"],"Ze zijn te vergelijken met publieke IPv4-adressen."],
+  ["Wat is het IPv6-loopbackadres?","::1",["::","FE80::1","FF02::1"],"Het verwijst naar de eigen host."],
+  ["Wat is SLAAC?","Een methode waarmee een host zelf een IPv6-adres samenstelt uit het routerprefix",["Een methode om een IPv6-adres te vertalen naar IPv4","Een versleutelingsprotocol voor IPv6","Een routeringsprotocol voor IPv6"],"Stateless Address Autoconfiguration."],
+  ["Welk protocol vervangt ARP in IPv6?","NDP (Neighbor Discovery Protocol)",["DHCPv6","ICMP-ping","DNSv6"],"NDP gebruikt ICMPv6-berichten."],
+  ["Heeft IPv6 broadcast?","Nee, het gebruikt multicast en anycast",["Ja, op dezelfde manier als IPv4","Ja, maar enkel op glasvezel","Ja, maar alleen voor DNS"],"FF02::1 is de multicast voor alle nodes op de link."],
+  ["Hoe groot is het subnetgedeelte van een gewone IPv6-LAN-prefix?","/64 (64 bits netwerk, 64 bits interface-ID)",["/32","/48","/128"],"SLAAC vereist een /64."],
+  ["Welk commando schakelt IPv6-routering in op een Cisco-router?","ipv6 unicast-routing",["ipv6 enable routing","ip routing ipv6","ipv6 router on"],"Zonder dit commando routeert de router geen IPv6-verkeer."],
+ ]},
+
+ { title:"ICMP, DHCP en DNS", qs:[
+  ["Waarvoor dient ICMP?","Voor foutmeldingen en diagnose, zoals ping",["Voor het toewijzen van IP-adressen","Voor het vertalen van namen","Voor het routeren van pakketten"],"ICMP hoort bij de netwerklaag."],
+  ["Wat betekent de melding 'Destination host unreachable'?","De host of route is niet bereikbaar",["De DNS-server antwoordt niet","De DHCP-lease is verlopen","De poort is geblokkeerd door de firewall van de bestemming"],"De bron krijgt een ICMP-bericht van een router."],
+  ["Wat doet DHCP?","Het wijst automatisch IP-adressen en andere instellingen toe aan hosts",["Het vertaalt namen naar IP-adressen","Het versleutelt het verkeer van hosts","Het bepaalt de route van pakketten"],"Het gebruikt de volgorde Discover, Offer, Request, Acknowledge (DORA)."],
+  ["Wat is de juiste volgorde van DHCP?","Discover, Offer, Request, Acknowledge",["Request, Discover, Acknowledge, Offer","Offer, Discover, Acknowledge, Request","Discover, Request, Offer, Acknowledge"],"De client begint met een broadcast."],
+  ["Welke instellingen kan DHCP behalve het IP-adres meegeven?","Subnetmasker, standaardgateway en DNS-server",["MAC-adres en serienummer","Switchpoort en VLAN-prioriteit","Wachtwoord en gebruikersnaam"],"Dit maakt handmatige configuratie overbodig."],
+  ["Wat doet DNS?","Het vertaalt hostnamen naar IP-adressen",["Het wijst IP-adressen automatisch toe","Het routeert pakketten naar het internet","Het verdeelt bandbreedte over gebruikers"],"Een DNS-aanvraag gebruikt meestal UDP poort 53."],
+  ["Welk DNS-recordtype koppelt een naam aan een IPv4-adres?","A-record",["MX-record","CNAME-record","NS-record"],"AAAA koppelt aan IPv6, MX wijst naar de mailserver."],
+  ["Welk commando bevraagt DNS op Windows?","nslookup",["tracert","ipconfig /all","arp -a"],"ipconfig /displaydns toont de lokale DNS-cache."],
+  ["Wat doet ipconfig /release en daarna /renew?","Het geeft het huidige DHCP-adres vrij en vraagt een nieuw aan",["Het wist de DNS-cache","Het herstart de netwerkkaart op hardwareniveau","Het wijzigt het MAC-adres"],"Handig bij een DHCP-probleem."],
+  ["Wat betekent een IP-adres 169.254.x.x op een Windows-pc?","De pc heeft geen DHCP-server gevonden en kiest zelf een adres",["De pc is verbonden met het internet","De pc gebruikt een statisch adres","De pc is geïnfecteerd met malware"],"Dit heet APIPA."],
+ ]},
+
+ { title:"Applicaties en transport", qs:[
+  ["Welke poort gebruikt HTTPS standaard?","443",["80","25","22"],"HTTP gebruikt 80, SSH 22, SMTP 25."],
+  ["Welk protocol gebruik je om veilig op afstand een command line te openen?","SSH",["Telnet","FTP","HTTP"],"Telnet stuurt alles in leesbare tekst."],
+  ["Welke poort gebruikt SSH?","22",["23","21","25"],"Telnet gebruikt poort 23."],
+  ["Welk protocol dient voor het verzenden van e-mail tussen servers?","SMTP",["POP3","IMAP","SNMP"],"POP3 en IMAP halen mail op."],
+  ["Wat is het verschil tussen POP3 en IMAP?","IMAP laat mail op de server en synchroniseert, POP3 downloadt meestal en verwijdert van de server",["POP3 is veiliger dan IMAP","IMAP is enkel voor het verzenden van mail","Beide werken uitsluitend op UDP"],"IMAP is geschikt voor meerdere apparaten."],
+  ["Wat doet het FTP-protocol?","Bestanden overdragen tussen client en server",["Webpagina's weergeven","Hostnamen vertalen","Netwerkapparaten monitoren"],"Het gebruikt poorten 20 en 21; SFTP is veilig."],
+  ["Wat is een socket?","De combinatie van IP-adres en poortnummer",["Het fysieke stopcontact van de netwerkkaart","Een type netwerkkabel","De connector van een switch"],"Bijvoorbeeld 192.168.1.5:443."],
+  ["Wat doet de TCP-vensterstructuur (window size)?","Ze bepaalt hoeveel data verzonden mag worden voor een bevestiging nodig is",["Ze bepaalt de grootte van het scherm van de client","Ze beperkt het aantal poorten per host","Ze versleutelt de payload"],"Flow control regelt de snelheid van de zender."],
+  ["Hoe herkent TCP dat een segment verloren is gegaan?","Door het uitblijven van een bevestiging (ACK)",["Door een ICMP-bericht van de bestemming","Door een melding van de DNS-server","Door een nieuw IP-adres van de host"],"Het segment wordt opnieuw verzonden."],
+  ["Wat is een typisch gebruik van UDP?","Streaming, VoIP en DNS-aanvragen",["Bestandsoverdracht met integriteitscontrole","E-mail met bevestiging","Beheer van switches via SSH"],"Vertraging is hier erger dan een klein verlies."],
+ ]},
+
+ { title:"Switching, VLAN's en beveiliging", qs:[
+  ["Wat is een VLAN?","Een logische groepering van poorten die een eigen broadcast domain vormt",["Een fysieke kabel tussen twee switches","Een draadloos netwerk met eigen wachtwoord","Een type router"],"VLAN's werken op laag 2."],
+  ["Wat is een trunkpoort?","Een poort die verkeer van meerdere VLAN's tussen switches draagt",["Een poort voor één enkele host","Een poort voor de console","Een poort die enkel naar het internet gaat"],"Het gebruikt tags, meestal 802.1Q."],
+  ["Wat is het standaard native VLAN op Cisco-switches?","VLAN 1",["VLAN 10","VLAN 99","VLAN 1002"],"Best practice is dit te wijzigen naar een ongebruikt VLAN."],
+  ["Hoe laat je verkeer tussen twee VLAN's lopen?","Via een router of een laag-3-switch",["Via een hub","Via een extra kabel tussen de poorten","Dat gaat automatisch zonder apparaat"],"Een router-on-a-stick gebruikt subinterfaces."],
+  ["Welk commando maakt VLAN 20 aan op een Cisco-switch?","vlan 20",["create vlan 20","switchport vlan 20 new","interface vlan 20 add"],"Uit te voeren in global configuration mode."],
+  ["Welk commando wijst een toegangspoort toe aan VLAN 20?","switchport access vlan 20",["switchport trunk vlan 20","vlan access 20","interface vlan 20 member"],"Eerst zet je de poort in access-modus met switchport mode access."],
+  ["Wat is het doel van STP (Spanning Tree Protocol)?","Lussen in een geswitcht netwerk voorkomen",["Verkeer versleutelen tussen switches","IP-adressen toewijzen","Bandbreedte verdelen over hosts"],"Zonder STP kunnen broadcaststormen ontstaan."],
+  ["Wat is port security?","Het beperken welke MAC-adressen op een switchpoort mogen aansluiten",["Het versleutelen van het verkeer op de poort","Het blokkeren van alle IPv6-verkeer","Het beperken van de snelheid van de poort"],"Het voorkomt dat onbekende apparaten verbinden."],
+  ["Waarom schakel je ongebruikte switchpoorten uit?","Om ongeautoriseerde toegang te voorkomen",["Om stroom te besparen in de kabels","Om de MAC-tabel groter te maken","Omdat anders STP niet werkt"],"Gebruik shutdown en zet ze eventueel in een ongebruikt VLAN."],
+  ["Wat is het verschil tussen telnet en SSH voor beheer?","SSH versleutelt het verkeer, telnet stuurt alles in leesbare tekst",["Telnet is veiliger dan SSH","SSH werkt enkel op UDP","Telnet gebruikt een publieke sleutel"],"Gebruik SSH voor beheer van toestellen."],
+  ["Wat is phishing?","Een aanval waarbij een valse boodschap gebruikers laat inloggen of gegevens afgeven",["Een aanval die netwerkkabels beschadigt","Een aanval die een server overbelast met pakketten","Een aanval die enkel IPv6 treft"],"Een DoS-aanval overbelast een dienst."],
+  ["Wat doet een DoS-aanval?","Een dienst onbereikbaar maken door overbelasting",["Wachtwoorden onderscheppen via een vals toegangspunt","Bestanden versleutelen voor losgeld","Een e-mail met een bijlage versturen"],"Bij een DDoS komt de overbelasting van veel apparaten."],
+  ["Wat is een Access Control List (ACL)?","Een lijst met regels die verkeer toelaat of blokkeert op een router",["Een lijst van alle IP-adressen in een netwerk","Een lijst van VLAN's op een switch","Een lijst van gebruikers met wachtwoorden"],"Regels worden van boven naar onder gecontroleerd."],
+ ]},
+
+ ]
+});
+
+</script>
 <!-- ===== EINDE CURSUSSEN ===== -->
 
 <script>
