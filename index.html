@@ -997,6 +997,45 @@ COURSES.push({
   ["Welk commando herstart Samba als domain controller?","systemctl restart samba-ad-dc",["systemctl restart smbd","systemctl restart winbind","systemctl restart nmbd"],"smbd is enkel bij een gewone fileserver."],
  ]},
 
+ { title:"Commando's herkennen · Navigeren in de terminal", qs:[
+  ["Welk commando brengt je naar je thuismap, wat je ook als huidige map hebt?","cd ~",["cd /home/..","cd ./","cd /root/~"],"Alleen cd zonder argument doet hetzelfde. ~ staat voor je thuismap."],
+  ["Welk commando brengt je terug naar de map waar je daarvoor stond?","cd -",["cd ..","cd ~-","cd /prev"],"De shell onthoudt de vorige map in de variabele OLDPWD."],
+  ["Welk commando gaat één niveau omhoog in de mappenboom?","cd ..",["cd .","cd ../..","cd -1"],"Twee punten staan voor de bovenliggende map, één punt voor de huidige."],
+  ["Welk commando gaat naar de hoofdmap van het bestandssysteem?","cd /",["cd ~","cd root","cd \\"],"Een slash alleen is de root van de mappenboom. /root is de thuismap van root."],
+  ["Wat is het verschil tussen een absoluut en een relatief pad?","Een absoluut pad begint met /, een relatief pad begint vanaf de huidige map",["Een absoluut pad begint met ~, een relatief pad met /","Een absoluut pad is altijd korter dan een relatief pad","Een relatief pad werkt enkel voor mappen, een absoluut pad enkel voor bestanden"],"Voorbeelden: /etc/hosts is absoluut, ../etc/hosts is relatief."],
+  ["Welk commando toont de map waarin je nu zit?","pwd",["cwd","where","ls -d"],"pwd staat voor print working directory."],
+  ["Welk commando toont de inhoud van /etc inclusief verborgen bestanden en details?","ls -la /etc",["ls -h /etc","dir /etc /a","ls --hidden /etc"],"Verborgen bestanden beginnen met een punt. -a toont ze, -l geeft details."],
+  ["Je zit in /home/jan en wilt naar /home/an/documenten. Welk commando werkt met een relatief pad?","cd ../an/documenten",["cd ./an/documenten","cd ~/an/documenten","cd /an/documenten"],"../ gaat naar /home, daarna naar de map an."],
+  ["Wat doet cd ~marie?","Het gaat naar de thuismap van gebruiker marie",["Het gaat naar een map met de naam ~marie in de huidige map","Het logt je aan als marie","Het maakt een map marie aan in je thuismap"],"~gebruiker wordt door de shell omgezet naar de thuismap van die gebruiker."],
+  ["Welke toetscombinatie vult in de shell een commando of padnaam automatisch aan?","Tab",["Ctrl+A","Ctrl+Space","Esc Esc"],"Twee keer Tab toont alle mogelijkheden."],
+  ["Welke toetscombinatie zoekt achterwaarts in de commandogeschiedenis?","Ctrl+R",["Ctrl+F","Ctrl+H","Ctrl+S"],"Je typt een deel van het oude commando en drukt op Enter om het uit te voeren."],
+  ["Welk commando toont de lijst van eerder uitgevoerde commando's?","history",["last","log","recall"],"!42 voert commando nummer 42 uit de lijst opnieuw uit, !! herhaalt het laatste."],
+  ["Welk commando toont de mappenstructuur als boom?","tree",["ls -R -t","dirs -tree","find -T"],"tree is niet altijd standaard geïnstalleerd."],
+  ["Welk commando zoekt bestanden met naam *.conf onder /etc?","find /etc -name \"*.conf\"",["locate -d /etc *.conf -type","grep -r /etc *.conf","search /etc --name *.conf"],"Quotes voorkomen dat de shell de * zelf uitbreidt."],
+  ["Welk commando toont het volledige pad van het programma ls?","which ls",["pwd ls","whoami ls","where ls"],"type ls en whereis ls geven ook informatie."],
+  ["Welk commando maakt een map aan inclusief ontbrekende bovenliggende mappen?","mkdir -p /srv/web/site1",["mkdir -r /srv/web/site1","mkdir --all /srv/web/site1","md /srv/web/site1 /p"],"Zonder -p faalt mkdir als /srv/web niet bestaat."],
+ ]},
+
+ { title:"Commando's herkennen · Beheer en netwerk", qs:[
+  ["Welk commando toont de eigenaar, groep en rechten van bestanden?","ls -l",["ls -a","ls -s","ls -t"],"De eerste kolom bevat bijvoorbeeld -rw-r--r--."],
+  ["Welk commando geeft de eigenaar lees-, schrijf- en uitvoerrechten, de groep lees- en uitvoerrechten en anderen niets?","chmod 750 script.sh",["chmod 570 script.sh","chmod 705 script.sh","chmod 057 script.sh"],"r=4, w=2, x=1. 7 voor de eigenaar, 5 voor de groep, 0 voor anderen."],
+  ["Welk commando maakt een script uitvoerbaar voor iedereen?","chmod +x script.sh",["chmod +e script.sh","chown +x script.sh","chmod run script.sh"],"Daarna kan je ./script.sh uitvoeren."],
+  ["Welk commando verandert de eigenaar van een map en alles eronder naar gebruiker jan en groep staf?","chown -R jan:staf /srv/data",["chgrp -R jan:staf /srv/data","chown jan.staf /srv/data -r","chmod -R jan:staf /srv/data"],"Bij chown scheid je gebruiker en groep door een dubbele punt."],
+  ["Welk commando voert een commando uit met rootrechten?","sudo",["su -c","root","admin"],"Het vereist dat de gebruiker in sudoers staat."],
+  ["Welk commando toont de IP-adressen van alle netwerkinterfaces?","ip a",["ifconfig -r","netstat -i","ip route"],"ip addr show is de lange vorm. ip route toont routes."],
+  ["Welk commando toont de standaardgateway?","ip route",["ip link","ip neigh","ip addr"],"De regel begint met default via."],
+  ["Welk commando toont de luisterende poorten met het bijhorende proces?","ss -tulpn",["ss -r","netstat -z","ip -p"],"t=tcp, u=udp, l=listening, p=proces, n=numeriek."],
+  ["Welk commando bevraagt DNS voor het MX-record van een domein?","dig MX voorbeeld.be",["nslookup -ip voorbeeld.be","host -a voorbeeld.be mx","ping -mx voorbeeld.be"],"nslookup -type=mx voorbeeld.be doet hetzelfde."],
+  ["Welk commando start de service apache2 nu en bij elke opstart?","systemctl enable --now apache2",["systemctl start apache2 -a","service apache2 persist","systemctl boot apache2"],"enable regelt de automatische start, --now start meteen."],
+  ["Welk commando toont of een service actief is en geeft de laatste logregels?","systemctl status ssh",["service ssh log","systemctl logs ssh","journalctl -s ssh"],"Details staan ook in journalctl -u ssh."],
+  ["Welk commando toont de log van een service in realtime?","journalctl -u ssh -f",["tail -u ssh","systemctl -f ssh","logger -f ssh"],"-f volgt nieuwe regels, net als tail -f."],
+  ["Welk commando toont het vrije schijfruimte per bestandssysteem in leesbare eenheden?","df -h",["du -s","free -h","lsblk -f"],"du toont het gebruik per map, df per bestandssysteem."],
+  ["Welk commando toont de grootte van een map in leesbare eenheden?","du -sh /var/log",["df -sh /var/log","ls -s /var/log","size /var/log"],"-s geeft het totaal, -h leesbare eenheden."],
+  ["Welk commando koppelt /dev/sdb1 aan /mnt/data?","mount /dev/sdb1 /mnt/data",["attach /dev/sdb1 /mnt/data","mkfs /dev/sdb1 /mnt/data","link /dev/sdb1 /mnt/data"],"Voor permanent koppelen zet je een regel in /etc/fstab."],
+  ["Welk commando maakt een gecomprimeerd tar-archief van /srv/data?","tar -czf data.tar.gz /srv/data",["tar -xzf data.tar.gz /srv/data","tar -tf data.tar.gz /srv/data","zip -tar data.tar.gz /srv/data"],"c = create, z = gzip, f = bestandsnaam. x = uitpakken."],
+  ["Welk commando zoekt het woord error in een logbestand zonder hoofdlettergevoeligheid?","grep -i error /var/log/syslog",["grep -v error /var/log/syslog","grep -c error /var/log/syslog","grep -l error /var/log/syslog"],"-v keert om, -c telt, -l toont bestandsnamen."],
+ ]},
+
  ]
 });
 
