@@ -611,6 +611,47 @@ COURSES.push({
   ["Hoe test je een toegang vanuit het perspectief van een andere gebruiker zonder af te melden?","runas /user:AD\\testgebruiker powershell",["su testgebruiker -c powershell","whoami /switch AD\\testgebruiker powershell","logoff /user:AD\\testgebruiker powershell"],"Controleer daarna met whoami /groups, Get-ChildItem \\\\server01\\Data en New-Item \\\\server01\\Data\\test.txt."],
  ]},
 
+ { title:"Commando's herkennen · Active Directory en domein", qs:[
+  ["Welk commando toont de groepen en het token van de aangemelde gebruiker?","whoami /groups",["net user /groups","hostname /groups","ipconfig /groups"],"whoami /groups toont de groepslidmaatschappen in het huidige token."],
+  ["Welk PowerShell-commando maakt een AD-gebruiker aan?","New-ADUser",["Add-LocalUser","Create-ADAccount","Set-ADUser -New"],"New-ADUser hoort bij de ActiveDirectory-module; Add-LocalUser maakt een lokale gebruiker."],
+  ["Welk commando voegt gebruiker jan toe aan de groep GG_Boekhouding in AD?","Add-ADGroupMember -Identity GG_Boekhouding -Members jan",["New-ADGroupMember GG_Boekhouding jan","Set-ADUser jan -Group GG_Boekhouding","Add-LocalGroupMember -Group GG_Boekhouding -Member jan"],"Add-LocalGroupMember werkt op lokale groepen, niet op AD-groepen."],
+  ["Welk commando toont de eigenschappen van een AD-gebruiker, inclusief alle attributen?","Get-ADUser jan -Properties *",["Get-LocalUser jan","net user jan /all","Get-ADObject jan -Full"],"Standaard toont Get-ADUser maar een beperkte set eigenschappen."],
+  ["Welk commando dwingt een computer om meteen Group Policy opnieuw toe te passen?","gpupdate /force",["gpresult /force","secedit /refresh","gpedit /apply"],"gpresult toont welk beleid is toegepast, gpupdate past het toe."],
+  ["Welk commando toont welke GPO's op een computer en gebruiker van toepassing zijn?","gpresult /r",["gpupdate /r","gpmc /r","whoami /gpo"],"gpresult /h rapport.html maakt een uitgebreid HTML-rapport."],
+  ["Welk commando test of een computer een werkend beveiligd kanaal heeft met het domein?","Test-ComputerSecureChannel",["Test-NetConnection -Domain","ping -s domein","nltest /scan"],"Met -Repair herstel je het kanaal indien het defect is."],
+  ["Welk commando voegt een computer toe aan een domein via PowerShell?","Add-Computer -DomainName ad.voorbeeld.test",["Join-Domain ad.voorbeeld.test","Set-Computer -Domain ad.voorbeeld.test","New-ADComputer ad.voorbeeld.test"],"Add-Computer vraagt om domeinreferenties en een herstart."],
+  ["Welk commando toont de domain controllers van het domein?","nltest /dsgetdc:ad.voorbeeld.test",["ipconfig /dc","net view /dc","nslookup -dc ad.voorbeeld.test"],"Je kan ook Get-ADDomainController gebruiken."],
+  ["Welk commando toont de FSMO-rollen van het domein?","netdom query fsmo",["net fsmo /list","dcdiag /roles","Get-ADUser -Fsmo"],"Get-ADDomain en Get-ADForest tonen de rollen ook."],
+  ["Welk commando controleert de gezondheid van een domain controller?","dcdiag",["gpresult","chkdsk /dc","sfc /scannow"],"dcdiag voert tests uit zoals DNS en replicatie."],
+  ["Welk commando controleert de replicatie tussen domain controllers?","repadmin /replsummary",["dcdiag /dns","nltest /repl","gpupdate /repl"],"repadmin /showrepl toont meer detail."],
+ ]},
+
+ { title:"Commando's herkennen · Bestanden, shares en machtigingen", qs:[
+  ["Welk commando toont de NTFS-machtigingen van een map?","icacls D:\\Data",["net share D:\\Data","attrib D:\\Data","cacls /shares D:\\Data"],"icacls toont en wijzigt NTFS-rechten, cacls is het oudere commando."],
+  ["Welk commando geeft groep GG_Boekhouding wijzigen-recht op D:\\Data met overerving naar submappen en bestanden?","icacls D:\\Data /grant GG_Boekhouding:(OI)(CI)M",["icacls D:\\Data /add GG_Boekhouding:W","net share Data /grant:GG_Boekhouding,CHANGE","attrib D:\\Data +M GG_Boekhouding"],"(OI)(CI) laat het recht overerven, M staat voor Modify."],
+  ["Wat betekent de letter F in icacls?","Full control",["Folder only","Files only","Forbid"],"M = modify, RX = read en execute, R = read, W = write."],
+  ["Welk commando maakt een SMB-share aan met PowerShell?","New-SmbShare -Name Data -Path D:\\Data",["Add-SmbShare Data D:\\Data","net use Data D:\\Data","Set-SmbShare -Create Data"],"net share Data=D:\\Data werkt ook in het oude commandline."],
+  ["Welk commando geeft een groep toegang op share-niveau?","Grant-SmbShareAccess -Name Data -AccountName GG_Boekhouding -AccessRight Change -Force",["icacls Data /grant GG_Boekhouding:C","Set-Acl Data GG_Boekhouding Change","New-SmbShareAccess Data GG_Boekhouding"],"icacls regelt NTFS, Grant-SmbShareAccess regelt de share-machtigingen."],
+  ["Welk commando toont alle shares op een server?","Get-SmbShare",["Get-Share -All","net use /shares","Get-NetShare"],"net view \\\\server01 toont de shares van een andere server."],
+  ["Welk commando koppelt een netwerkschijf Z: aan een share?","net use Z: \\\\server01\\Data",["map Z: \\\\server01\\Data","mount Z: //server01/Data","subst Z: \\\\server01\\Data"],"New-PSDrive -Name Z -PSProvider FileSystem -Root \\\\server01\\Data -Persist doet hetzelfde."],
+  ["Welk commando toont de eigenaar en ACL van een map in PowerShell?","Get-Acl D:\\Data",["Get-Permission D:\\Data","Get-ItemOwner D:\\Data","icacls -list D:\\Data"],"Set-Acl past een ACL toe."],
+  ["Welk commando schakelt overerving uit en behoudt de overgenomen rechten als expliciete rechten?","icacls D:\\Data /inheritance:d",["icacls D:\\Data /inheritance:r","icacls D:\\Data /remove inherit","attrib D:\\Data -inherit"],"inheritance:r verwijdert de overgenomen rechten, inheritance:d kopieert ze."],
+  ["Welk commando neemt het eigenaarschap van een map over?","takeown /f D:\\Data /r",["icacls D:\\Data /owner","net owner D:\\Data","Set-Owner D:\\Data"],"Daarna kan je met icacls zelf rechten toekennen."],
+  ["Welk commando kopieert bestanden met behoud van NTFS-machtigingen?","robocopy D:\\Data E:\\Data /E /COPYALL",["copy D:\\Data E:\\Data /acl","xcopy D:\\Data E:\\Data /noperm","cp -p D:\\Data E:\\Data"],"/COPYALL kopieert ook ACL's en eigenaar."],
+  ["Welk commando toont met welke gebruikers sessies open staan op de fileserver?","Get-SmbSession",["Get-SmbShare -Sessions","net who","quser /smb"],"Get-SmbOpenFile toont de geopende bestanden."],
+ ]},
+
+ { title:"Open vragen · Denk na en leg uit", qs:[
+  ["Een gebruiker kan bestanden lezen op share Data maar niet wijzigen, hoewel zijn NTFS-recht Modify is. Wat controleer je eerst?","De sharemachtiging, want de strengste van share en NTFS geldt",["De schermresolutie van de gebruiker","Het IP-adres van de gebruiker","De naam van de domain controller"],"Effectieve toegang over het netwerk is het minimum van de share- en NTFS-machtigingen."],
+  ["Wat is het voordeel van AGDLP boven rechten per gebruiker?","Je beheert toegang via groepen, dus bij functiewijziging pas je alleen groepslidmaatschap aan",["Je hebt dan geen domain controller nodig","Je hebt dan nooit meer NTFS-rechten nodig","Je hebt dan geen wachtwoorden meer nodig"],"Accounts gaan in globale groepen, globale groepen in domain local groepen, die krijgen de rechten."],
+  ["Wat betekent de A van AGDLP?","Accounts",["Administrators","Authentication","Access"],"A = accounts, G = global groups, DL = domain local groups, P = permissions."],
+  ["Waarom moet je na het toevoegen van een gebruiker aan een groep opnieuw aanmelden?","Omdat het token met groepen pas bij het aanmelden wordt opgebouwd",["Omdat het wachtwoord verandert","Omdat de computer opnieuw geïnstalleerd wordt","Omdat de share opnieuw aangemaakt moet worden"],"Het access token wordt bij de logon gemaakt en niet live bijgewerkt."],
+  ["Welke twee processen verloopt een domeinaanmelding met Kerberos?","Authenticatie (wie ben je) en autorisatie (wat mag je)",["Formattering en partitionering","Back-up en herstel","Compilatie en uitvoering"],"Authenticatie bewijst de identiteit, autorisatie bepaalt de toegang."],
+  ["Een computer kan het domein niet vinden. Wat controleer je als eerste?","Of de DNS-server van de computer naar de domain controller wijst",["Of de muis werkt","Of de schermbeveiliging aan staat","Of de printer geïnstalleerd is"],"AD is afhankelijk van DNS (SRV-records) om domain controllers te vinden."],
+  ["Waarom is een GPO die op een OU gekoppeld is niet van toepassing op een gebruiker in een andere OU?","Omdat GPO's enkel werken op de objecten in de OU waaraan ze gekoppeld zijn (en kindOU's)",["Omdat GPO's enkel op servers werken","Omdat GPO's enkel op lokale accounts werken","Omdat GPO's na een week vervallen"],"Link, overerving en filtering bepalen wie het beleid krijgt."],
+  ["In welke volgorde worden GPO's toegepast?","Lokaal, site, domein, OU (LSDOU)",["OU, domein, site, lokaal","Domein, lokaal, OU, site","Site, OU, lokaal, domein"],"Het laatst toegepaste beleid wint bij een conflict."],
+ ]},
+
  ]
 });
 
