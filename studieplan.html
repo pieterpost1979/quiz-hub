@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studieplan examens januari 2027</title>
+<meta name="claude:search" content="Een persoonlijk studieplan van 22 december tot 15 januari voor vijf IT-examens: Windows, netwerken, cloud, Linux en IT-servicemanagement. Elke dag heeft blokken met theorie, labo-oefeningen en quizreeksen die je kunt afvinken. Bovenaan staat een tijdlijn met de examendagen en een aftelling, zoals een studieplanner of blokschema.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111214,#ececee);--mut:light-dark(#55585e,#9a9da3);--card:light-dark(#f7f7f8,#1c1e21);--line:light-dark(#cdd0d4,#2d3034);--acc:#ff4f00;
+--WIN:light-dark(#1d4ed8,#6b93ff);--NET:light-dark(#0f766e,#2dd4bf);--CLD:light-dark(#7c3aed,#a78bfa);--EXO:light-dark(#7c3aed,#a78bfa);--LIN:light-dark(#a14a06,#f59e0b);--ITSM:light-dark(#be185d,#f472b6);--REST:light-dark(#b9bcc1,#3a3d42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}html{scroll-padding-top:72px}
+main,header>div{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding:28px 0 24px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:600;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:28px;line-height:1.1;font-weight:600;margin:48px 0 14px}
+h3{font-size:18px;margin:0 0 6px}
+.lead{max-width:68ch;margin:0 0 22px;color:var(--mut);font-size:17px}
+.read{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:flex-end;margin-bottom:14px}
+.read b{display:block;font-size:clamp(34px,6vw,56px);line-height:1;font-weight:500}
+.read span{color:var(--mut);font-size:14px}
+.read .nx b{color:var(--acc)}
+.tl{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:3px;height:clamp(150px,28vh,240px);align-items:end}
+.tl a{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-decoration:none;color:inherit;border-radius:3px;position:relative}
+.tl i{display:block;flex:1;border-radius:3px;background:var(--c);opacity:.9}
+.tl a.half i{flex:.5}.tl a.rest i{flex:.18;background:var(--REST)}
+.tl a.ex i{background:var(--acc);opacity:1}
+.tl a.now i{outline:2px solid var(--ink);outline-offset:2px}
+.tl small{font-size:13px;text-align:center;color:var(--mut);padding-top:4px;line-height:1.1}
+.tl em{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-style:normal;font-size:13px;font-weight:600;color:var(--acc);white-space:nowrap}
+.tl a{padding-top:44px}.tl em{bottom:auto;top:0}.tl a.alt em{top:20px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:14px;color:var(--mut)}
+.key span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:2px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:3px}
+.steps div{background:var(--card);padding:14px;border-radius:4px}
+.steps b{display:block;font-size:20px;font-weight:500}
+.steps span{font-size:14px;color:var(--mut)}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.goals div{background:var(--card);padding:18px;border-radius:4px;border-top:4px solid var(--c)}
+.goals .d{color:var(--c);font-weight:600;font-size:14px}
+.goals p{margin:6px 0}.goals .r{font-size:14px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.day{background:var(--card);border-radius:4px;margin-bottom:10px;padding:16px 18px;border-left:6px solid var(--c)}
+.day.ex{border-left-color:var(--acc)}
+.day.now{box-shadow:0 0 0 2px var(--ink)}
+.dh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:8px}
+.dh h3{margin:0;font-size:20px}.dh span{color:var(--mut);font-size:14px}
+.dh .x{color:var(--acc);font-weight:600;font-size:15px}
+.bl{display:grid;grid-template-columns:44px 104px minmax(0,1fr);gap:4px 10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.bl input{width:24px;height:24px;margin:2px 0 0 4px;accent-color:var(--acc);cursor:pointer}
+.bl .t{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.bl .t b{display:block;color:var(--c);font-weight:600}
+.bl p{margin:0}.bl.done p{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--mut)}
+.bl a{color:inherit;font-size:14px;display:inline-block;margin-top:4px;text-underline-offset:3px}
+.bl[hidden],.day[hidden]{display:none}
+.rules{counter-reset:r;list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:3px}
+.rules li{background:var(--card);padding:14px 16px;border-radius:4px}
+.rules b{display:block}
+ul.lab{padding-left:20px;max-width:80ch}ul.lab li{margin:6px 0}
+footer{padding:40px 20px;color:var(--mut);font-size:14px;max-width:1240px;margin:0 auto}
+@media(max-width:600px){.bl{grid-template-columns:36px minmax(0,1fr)}.bl .t{grid-column:2}.bl p,.bl a{grid-column:2}.tl small{visibility:hidden}.tl a.ex small{visibility:visible;color:var(--acc);font-weight:600}.tl em{display:none}}
+.who{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 18px;font-size:15px;color:var(--mut)}.who b{color:var(--ink)}.who button{min-height:36px;padding:0 14px}
+#nk{border:0;border-radius:6px;padding:26px;background:var(--card);color:var(--ink);max-width:420px;width:calc(100% - 40px)}#nk::backdrop{background:rgba(0,0,0,.55)}
+#nk h3{font-size:22px;margin:0 0 8px}#nk p{margin:0 0 14px;color:var(--mut);font-size:15px}#nk input{font:inherit;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin-bottom:10px}
+#nk .ls{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}#nk .ls button{min-height:34px;padding:0 12px;font-size:14px}#nk .err{color:var(--acc);font-size:14px;min-height:1.2em;margin:0 0 8px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Vijf examens, 25 dagen: elke ochtend het eerstvolgende examen in het labo</h1>
+<p class="lead">Van dinsdag 22 december tot vrijdag 15 januari. 's Ochtends werk je aan het vak met het eerstvolgende examen: telkens eerst theorie, daarna doe je hetzelfde in je VM's of in Packet Tracer. 's Namiddags werk je tot 2 januari elke dag aan je Cloud-logboek voor H5 Intune en H6 Power Platform. Dat logboek telt voor 35% van het Cloud-examen en moet af zijn vóór 11 januari. 's Avonds herhaal je met de Quiz Hub wat fout liep. Het plan volgt wat de docenten op Orion over de examens schreven. Vul je nickname in: je vinkjes worden per nickname bewaard in deze browser.</p>
+<div class="who" id="who"></div>
+<div class="read">
+<div class="nx"><b id="cd">–</b><span id="cdl">tot het volgende examen</span></div>
+<div><b id="pr">0 %</b><span id="prl">van de blokken afgevinkt</span></div>
+</div>
+<nav class="tl" id="tl" aria-label="Tijdlijn per dag"></nav>
+<div class="key" id="key"></div>
+</div></header>
+
+<main>
+<h2>Je dagritme: ongeveer 8 uur, moeilijkste werk eerst</h2>
+<div class="steps">
+<div><b>08:30</b><span>15 min opwarmen: quiz van gisteren, zonder te spieken</span></div>
+<div><b>09:00–12:15</b><span>Blok A: hoofdvak. Theorie en meteen labo, 3 × 50 min</span></div>
+<div><b>12:15</b><span>Lunch en 20 min buiten</span></div>
+<div><b>13:15–16:30</b><span>Blok B: tweede vak of verder labo, 3 × 50 min</span></div>
+<div><b>17:00–18:30</b><span>Blok C: derde vak, lichter, 2 × 40 min</span></div>
+<div><b>20:00–21:00</b><span>Avond: herhaalquiz en foutenlijst, plan voor morgen</span></div>
+<div><b>23:00</b><span>Slapen. Je hersenen slaan de stof op tijdens de slaap</span></div>
+</div>
+
+<h2>Einddoelen per vak</h2>
+<div class="goals" id="goals"></div>
+
+<h2>Wat Orion en TimeEdit zeggen: dit regel je nu</h2>
+<ol class="rules">
+<li><b>Windows: check je dagelijks werk</b>Kijk op Orion of al je deelopdrachten beoordeeld zijn. Twijfel je of je mag deelnemen, mail dan je lector.</li>
+<li><b>Cloud: het logboek is het grootste risico</b>Op het examen tellen je logboek en je tenant voor 85% van de punten. Troebele screenshots krijgen een 0. Test je screenshots in de Ans-test "CS Open Test kwaliteit screenshots".</li>
+<li><b>Cloud: MFA zonder smartphone</b>Voeg Ente toe als MFA-methode in de browser. Test dat eerst met een ander account, daarna pas met admin_voornaam.</li>
+<li><b>IT Essentials: herkansing op 19/1</b>Die staat open voor iedereen (08:15–12:15). Doe ze als je niet geslaagd bent of je score wilt verbeteren.</li>
+<li><b>Panopto-mappen klaarzetten</b>Je hebt drie mappen nodig, elk gedeeld als Maker: Cloud Services (met Vanhoo en De Meyer), Networking Essentials (met De Meyer) en ExWsa_Initialen (met je Windows-lector).</li></ol>
+
+<h2>Dag per dag</h2>
+<div class="chips" id="chips" role="group" aria-label="Filter op vak"></div>
+<div id="days"></div>
+
+<h2>Je labo: oefen apart, vergelijk met wat werkt</h2>
+<ul class="lab">
+<li><b>Referentie, niet aanraken:</b> hou een werkende versie van je laatste opdrachten bij als snapshot. Daar vergelijk je mee als iets niet werkt.</li>
+<li><b>Oefenomgeving:</b> maak linked clones van gesysprepte basis-VM's (WS2025, W11 Pro, Ubuntu Server 24.04), zodat elke kloon een eigen SID heeft. Gebruik een apart oefendomein zoals <code>oefen.lan</code>.</li>
+<li><b>Windows-examen:</b> zet de map <code>Defaults</code> (gesysprepte W11 en WS2025) en de map <code>ExWsa_Initialen</code> (de basis-pfSense) klaar. Er mogen geen andere images in VMware gekoppeld zijn. Oefen daarom vanaf dezelfde gesysprepte basis als op het examen.</li>
+<li><b>Netwerken:</b> zet je andere VM's uit terwijl je oefent, zodat de VMnets niet botsen. De netgate-installer voor pfSense staat in Downloads; de WAN-kaart moet op NAT (VMnet8).</li>
+<li><b>Snapshot na elke opgave.</b> Lukt ze, zet dan terug en doe ze sneller opnieuw. Pas als het van nul lukt zonder draaiboek, beheers je het.</li>
+<li><b>Netwerk Essentials:</b> NetAcad-account en Packet Tracer. De examenvragen komen uit NetAcad en de praktijk uit Packet Tracer, dus elke module eindigt met de PT-activiteiten van die module.</li>
+<li><b>Quiz Hub:</b> <a href="https://pieterpost1979.github.io/quiz-hub/">pieterpost1979.github.io/quiz-hub</a>, ongeveer 1.100 vragen in 6 cursussen. Kies een nickname, dan blijft je voortgang bewaard.</li>
+</ul>
+
+<h2>Zeven regels die je score omhoog trekken</h2>
+<ol class="rules">
+<li><b>Eerst de quiz, dan de theorie</b>Doe de quizreeks vóór je leest, ook als je de antwoorden niet kent. Je onthoudt daarna beter wat je leest.</li>
+<li><b>Nooit meer dan 45 minuten theorie zonder labo</b>Wat je leest, doe je meteen in een VM of in Packet Tracer. Zo zitten theorie en praktijk aan elkaar vast.</li>
+<li><b>50 minuten werken, 10 minuten pauze</b>Gsm in een andere kamer. Na drie rondes een lange pauze.</li>
+<li><b>Foutenlijst</b>Elke fout wordt één regel: wat je dacht en wat juist is. Je herhaalt ze na 1, 3 en 7 dagen.</li>
+<li><b>Van nul is de echte test</b>Een opgave beheers je pas als je ze in een verse VM kunt bouwen zonder draaiboek.</li>
+<li><b>Hardop uitleggen</b>Leg elke avond één onderwerp uit alsof je het aan een medestudent uitlegt. Waar je hapert, zit je gat.</li>
+<li><b>Slaap en beweging zijn studietijd</b>7 à 8 uur slapen, zeker de nacht voor een examen, en elke dag 20 minuten bewegen.</li>
+</ol>
+</main>
+<footer>Bron: de aankondigingen en de inhoud op Orion en het examenrooster in TimeEdit (klas 1A), gelezen op 21 december 2026. Kijk altijd zelf je persoonlijk rooster na. Hoe het Linux-examen verloopt, staat nog niet op Orion. Tot dan gaat dit plan uit van praktijk (opdracht 5 en een volledige server) plus theorie uit het Linux Handbook. Je vinkjes worden per nickname in deze browser bewaard, niet op een server.</footer>
+<dialog id="nk" aria-labelledby="nkt"><form method="dialog" id="nkf"><h3 id="nkt">Kies je nickname</h3><p>Je voortgang wordt per nickname bewaard in deze browser. Gebruik altijd dezelfde nickname om verder te gaan waar je was.</p><div class="ls" id="nkl"></div><label for="nki" class="t">Nickname</label><input id="nki" maxlength="24" autocomplete="nickname" required><p class="err" id="nke"></p><button type="submit" aria-pressed="true">Start</button></form></dialog>
+
+<script>
+{
+const QH="https://pieterpost1979.github.io/quiz-hub/#/";
+const Q={WIN:["windows-sysadmin","Windows"],NET:["networking-essentials","Netwerk"],CLD:["cloud-services","Cloud"],EXO:["exchange-online","Exchange Online"],LIN:["linux-sysadmin","Linux"],ITSM:["it-service-management","ITSM"]};
+const V={WIN:"Windows System Administration",NET:"Netwerk Essentials",CLD:"Cloud Services",LIN:"Linux System Administrator",ITSM:"IT Service Management"};
+const EX={WIN:"2027-01-06",NET:"2027-01-08",CLD:"2027-01-11",LIN:"2027-01-13",ITSM:"2027-01-15"};
+const G=[
+["WIN","Examen volgens Orion: eerst 1 uur theorie (30%), dan 3 uur praktijk (70%). Je mag de cursus, je notities en het internet gebruiken, maar geen AI. Een opdracht zoals Deelopdracht 2 bouw je van nul in een verse omgeving zonder draaiboek: pfSense, AD DS en DNS, DHCP met relay en failover, OU's en gebruikers, IIS met HTTPS, DFS met AGDLP en GPO's.","Klaarzetten: map Defaults (gesysprepte W11 en WS2025), map ExWsa_Initialen met de basis-pfSense, Panopto-map ExWsa_Initialen gedeeld als Maker. Theorie DNS en AD/FS goed kennen."],
+["NET","Deel 1 en 2 in Ans zonder hulpmiddelen: theorie van module 2 tot en met 16, praktijkvragen en de voorbereiding van een Packet Tracer-configuratie. Deel 3: die configuratie uitvoeren met een Panopto-opname en screenshots, met je goedgekeurde cheat sheet als enige hulp.","Om 13:00 stipt in GSCHB.4.037, met een balpen. Panopto-map Networking Essentials gedeeld als Maker."],
+["CLD","15% inzichtvragen, 35% logboek H5 Intune en H6 Power Platform, en 50% praktijktest in je tenant: Entra, OneDrive, SharePoint, Teams en Exchange. Je logboek H5 en H6 moet af zijn vóór het examen, met scherpe screenshots van je volledige scherm.","Let op de kwaliteit van je screenshots. MFA via Ente in de browser, werk altijd als admin_voornaam@domein.be."],
+["LIN","De vorm van het examen volgt nog op Orion. Doel: opdracht 5 (Samba) en een server met SSH, ufw, DNS, DHCP en Apache van nul kunnen bouwen, en de commando's uit het handboek kennen.","Leer het Linux Handbook van Flavio Copes en de slides H1 tot en met H8."],
+["ITSM","Ans met open, gesloten en meerkeuzevragen over alles: P6, ITIL v4 en GDPR. Geen cursusmateriaal, geen AI.","Leer de begrippen en oefen open vragen: schrijf je antwoord eerst op papier."]
+];
+const days=[
+{d:"2026-12-22",m:"WIN",b:[
+["09:00–12:15","WIN","Theorie AD: van lokaal naar centraal beheer, forest, domein en DC, authenticatie, en waarom DNS essentieel is. Labo: maak een linked clone van MASTER-WS2025, OEF-DC01. Vast IP, nieuwe naam, AD DS met DNS, promoveren tot <code>oefen.lan</code>. Daarna snapshot terug en opnieuw met <code>Install-ADDSForest</code>.",["WIN","1–4"]],
+["13:15–16:30","CLD","Logboek H5 Intune starten. Open het sjabloon en lees de inleiding van H5 over markeren. Werk de eerste oefeningen af. Test meteen één screenshot in de Ans 'CS Open Test kwaliteit screenshots' (volledig scherm, 1920 × 1080, URL, gebruiker en taakbalk met datum zichtbaar).",["CLD","8"]],
+["17:00–18:30","NET","NetAcad module 1 tot 3. Maak de Packet Tracer-oefeningen 1.5.5, 2.3.7, 2.5.5 en 2.7.6, telkens met de Check Your Understanding.",["NET","1–3"]],
+["20:00–21:00","WIN","Herhaalquiz Windows 1–4. Begin een foutenlijst.",null]]},
+{d:"2026-12-23",m:"WIN",b:[
+["09:00–12:15","WIN","Objecten, accounts, security groups, OU's en delegatie. Labo zoals opgave 4: de OU-structuur en de 9 gebruikers, eerst in de GUI en daarna met <code>New-ADOrganizationalUnit</code> en <code>New-ADUser</code> vanuit een CSV.",["WIN","5–8"]],
+["13:15–16:30","CLD","H5 Intune: een W11-VM inschrijven (enrollment) en de bijbehorende oefeningen. Na elke oefening meteen de screenshot onder de juiste titel in het logboek.",["CLD","8"]],
+["17:00–18:30","NET","Module 4 en 5: fysieke laag en talstelsels. PT 4.6.5. Oefen binair, decimaal en hexadecimaal zonder rekenmachine.",["NET","4–5"]],
+["20:00–21:00","WIN","Herhaalquiz Windows 1–8.",null]]},
+{d:"2026-12-24",m:"WIN",half:1,note:"Kerstavond: halve dag",b:[
+["09:00–12:15","WIN","Domain join en troubleshooting. Labo: linked clones OEF-CLIENT (W11) en OEF-FS01. Zet de DNS naar OEF-DC01, voeg beide toe aan het domein en plaats de computers in de juiste OU. Zet daarna bewust een foute DNS-server en los het op.",["WIN","9–10"]],
+["13:15–15:15","CLD","H5 Intune: verder met de oefeningen en de screenshots.",["CLD","8"]]]},
+{d:"2026-12-25",m:"REST",note:"Kerstdag: rust",b:[
+["optioneel","REST","Hooguit 30 minuten: één gemengde quizreeks op je gsm.",null]]},
+{d:"2026-12-26",m:"WIN",b:[
+["09:00–12:15","WIN","SMB, UNC, share- en NTFS-machtigingen, effectieve machtigingen. Labo op OEF-FS01: share DATA, test met twee gebruikers, controleer met Effective Access.",["WIN","13–16"]],
+["13:15–16:30","CLD","H5 Intune: compliance policies en configuratieprofielen, met screenshots in het logboek.",["CLD","9"]],
+["17:00–18:30","NET","Module 6 tot 10. PT 9.1.3, 9.2.9, 9.3.4, 10.1.4, 10.3.4 en 10.3.5. Zet elk commando op je cheat sheet als het daar nog niet staat.",["NET","5–6 en 13"]],
+["20:00–21:00","WIN","Herhaalquiz Windows 13–16 en Netwerk 4–6.",null]]},
+{d:"2026-12-27",m:"WIN",b:[
+["09:00–12:15","WIN","AGDLP, overerving en eigenaarschap. Labo zoals opgave 6: OEF-FS02, DFS-namespace, DFS-replicatie, Read- en Modify-groepen, HR\\Confidential via overerving, ABE aan, offline caching uit, eigenaarschap overnemen.",["WIN","17–19"]],
+["13:15–16:30","CLD","H5 Intune: Autopilot en de apps. Krijg je een TPM-fout bij pre-provisioning op een VM, stop die oefening dan, zoals de cursus zegt.",["CLD","9"]],
+["17:00–18:30","NET","Module 11: subnetten en VLSM. PT 11.5.5, 11.6.6, 11.7.5 en 11.9.3. Bereken ook het IP-plan van de Windows-opdracht.",["NET","7 en 12"]],
+["20:00–21:00","NET","Tien subnetoefeningen op papier, elk in minder dan een minuut.",null]]},
+{d:"2026-12-28",m:"WIN",b:[
+["09:00–12:15","WIN","Group Policy. Labo zoals opgave 8: netwerkschijf via GPP, bureaubladachtergrond, loopback op Merge. Controleer met <code>gpresult /r</code> en <code>gpresult /h</code>.",["WIN","11–12"]],
+["13:15–16:30","CLD","H5 Intune afwerken. Lees het hele logboek H5 na: staat elke oefening erin, zijn alle screenshots scherp, en zijn de kernzinnen in de AI-antwoorden gemarkeerd?",["CLD","8–9"]],
+["17:00–18:30","NET","Module 12 en 13: IPv6 en ICMP, met de bijbehorende PT-oefeningen.",["NET","8–9"]],
+["20:00–21:00","WIN","Herhaalquiz Windows 1–12 gemengd.",null]]},
+{d:"2026-12-29",m:"WIN",b:[
+["09:00–12:15","WIN","Firewall zoals opgave 2 en 3. Vertrek van een basis-pfSense (WAN met DHCP, LAN 192.168.1.0/24), zoals op het examen. Interfaces CLIENT, SERVER en DMZ, en de regels. Test elke regel met <code>ping</code> en <code>Test-NetConnection</code>.",null],
+["13:15–16:30","WIN","DHCP-scope met als gateway het laatste bruikbare adres, DHCP-relay in pfSense, failover met OEF-FS01 (opgave 7). Regels in de Windows Defender Firewall met <code>New-NetFirewallRule</code>.",null],
+["17:00–18:30","CLD","H6: AI en Copilot. Laat de AI-vragen een webanalyse tot vandaag doen, kopieer de antwoorden naar je logboek en markeer de kern.",["CLD","10"]],
+["20:00–21:00","NET","Module 14 en 15: transport- en applicatielaag.",["NET","10"]]]},
+{d:"2026-12-30",m:"WIN",b:[
+["09:00–12:15","WIN","IIS zoals opgave 5: WEB01 in de DMZ en niet in het domein, een zelfondertekend certificaat, de HTTPS-binding, een A-record en het certificaat via een GPO naar de clients. Zonder certificaatwaarschuwing op de client.",["WIN","20–21"]],
+["13:15–16:30","CLD","H6 Power Platform: de Power Automate-flow van Adventure Bay en de opdracht Forms, SharePoint en Mail. In het logboek komen afbeeldingen van de gemaakte en van de uitgevoerde flow.",["CLD","10"]],
+["17:00–18:30","NET","Module 16 en 17: beveiliging (SSH, wachtwoorden) en een klein netwerk bouwen.",["NET","11, 14 en 15"]],
+["20:00–21:00","WIN","Herhaalquiz Windows 20–24, met de PowerShell-commando's.",["WIN","22–24"]]]},
+{d:"2026-12-31",m:"WIN",half:1,note:"Oudejaar: halve dag",b:[
+["09:00–13:00","WIN","Generale repetitie 1: opgave 2 tot 4 van nul, met je draaiboek ernaast. Noteer hoe lang elke opgave duurt.",null]]},
+{d:"2027-01-01",m:"REST",note:"Nieuwjaar: rust",b:[
+["optioneel","REST","Hooguit 30 minuten: Netwerk 1–15 gemengd op je gsm.",null]]},
+{d:"2027-01-02",m:"WIN",b:[
+["09:00–12:15","WIN","Generale repetitie 1 afwerken: opgave 5 tot 8.",null],
+["13:15–16:30","CLD","H6 afwerken. Daarna het hele logboek H5 en H6 als eindcontrole. Laad twee willekeurige screenshots op in de Ans-open test. Is iets troebel, maak het dan opnieuw.",["CLD","10"]],
+["17:00–18:30","NET","Alle PT-oefeningen uit de meldingen opnieuw, en je cheat sheet ernaast. Wat je mist, kun je niet meer toevoegen, dus leer het uit het hoofd.",null],
+["20:00–21:00","LIN","Linux Handbook (Flavio Copes): pagina 1 tot 25 lezen, en de commando's uittesten op een Ubuntu-kloon.",["LIN","1–6"]]]},
+{d:"2027-01-03",m:"WIN",b:[
+["09:00–13:00","WIN","Examensimulatie zoals op 6 januari: 1 uur theorie (quiz en open vragen), dan 3 uur praktijk vanuit de map Defaults, met een Panopto-opname, in een browser zonder AI.",["WIN","25"]],
+["14:00–16:30","WIN","De fouten van de simulatie wegwerken. Theorie DNS herhalen: forward en reverse zones, recordtypes, forwarders en troubleshooting.",["WIN","1–3"]],
+["17:00–18:30","CLD","Praktijk Entra in je tenant: gebruikers, groepen, licenties, rollen en Conditional Access (report-only, en sluit je break-glassaccounts uit). Zet Ente op als MFA-methode in de browser en test die eerst met een ander account.",["CLD","2–4"]],
+["20:00–21:00","NET","NetAcad: de module quizzes 2 tot 8.",null]]},
+{d:"2027-01-04",m:"WIN",b:[
+["09:00–12:15","WIN","Je zwakste opgaves van de simulatie opnieuw van nul. Daarna de theorie AD/FS uit Orion.",["WIN","13–21"]],
+["13:15–16:30","NET","Theorie van module 2 tot 16 zonder hulpmiddelen. Maak in NetAcad elke Module Quiz en de Check Your Understanding-vragen.",["NET","1–11"]],
+["17:00–18:30","CLD","Praktijk OneDrive, SharePoint en Teams in je tenant, op tijd, met een screenshot per stap.",["CLD","5–7"]],
+["20:00–21:00","WIN","Windows: alle reeksen gemengd.",null]]},
+{d:"2027-01-05",m:"WIN",b:[
+["09:00–12:15","WIN","Simulatie van drie opgaves naar keuze, van nul en op tijd.",null],
+["13:15–16:30","WIN","Theorie tot 90% in alle Windows-reeksen. Lees bij elke fout de uitleg.",["WIN","1–25"]],
+["17:00–18:30","WIN","Examencheck: de map Defaults met de gesysprepte W11 en WS2025, de map ExWsa_Initialen met de basis-pfSense, geen andere images in VMware, 150 GB vrij, de Panopto-map ExWsa_Initialen gedeeld als Maker, en een browser zonder AI.",null],
+["20:00–21:00","WIN","Vroeg slapen.",null]]},
+{d:"2027-01-06",m:"WIN",ex:"WIN",note:"08:15–12:15, Resto P (rij A–O) of GSCHP.0.115, Schoonmeersen",b:[
+["avond","NET","Rust. Daarna één uur: je cheat sheet en de IOS-commando's overlopen.",null]]},
+{d:"2027-01-07",m:"NET",b:[
+["09:00–12:15","NET","Deel 1: theorie van module 2 tot 16 zonder hulpmiddelen. De Module Quizzes opnieuw, alleen de vragen die fout waren.",["NET","1–15"]],
+["13:15–16:30","NET","Deel 2 en 3: een PT-configuratie eerst op papier voorbereiden, daarna uitvoeren met alleen je cheat sheet. Neem het op met Panopto en maak de screenshots. Panopto-map Networking Essentials gedeeld als Maker.",null],
+["17:00–18:30","NET","Subnetten en VLSM op papier, IPv6 inkorten, poortnummers.",["NET","7 en 12"]],
+["20:00–21:00","NET","Vroeg slapen. Balpen klaarleggen.",null]]},
+{d:"2027-01-08",m:"NET",ex:"NET",note:"13:00 stipt tot 17:00, GSCHB.4.037 Serverlab",b:[
+["09:00–11:00","NET","Licht: je cheat sheet en tien subnetoefeningen.",null],
+["20:00–21:00","CLD","Exchange Online doornemen: mailboxen, gedeelde mailboxen, mail flow-regels, SPF, DKIM en DMARC.",["EXO","1–13"]]]},
+{d:"2027-01-09",m:"CLD",b:[
+["09:00–12:15","CLD","Praktijktest Entra en OneDrive, op tijd: doe de oefeningen van H2 en het begin van H3 opnieuw in je tenant, als admin_voornaam@domein.be, met een screenshot per stap.",["CLD","2–5"]],
+["13:15–16:30","CLD","Praktijk SharePoint en Teams: sites, rechten, content types (zoals in het voorbeeldlogboek van H3) en Teams-beleid.",["CLD","6–7"]],
+["17:00–18:30","CLD","Praktijk Exchange: gedeelde mailbox, groepen, mail flow-regel met disclaimer, connectors.",["EXO","7–13"]],
+["20:00–21:00","LIN","Linux Handbook: pagina 25 tot 50 (de stof van ANS02).",["LIN","7–13"]]]},
+{d:"2027-01-10",m:"CLD",b:[
+["09:00–11:15","CLD","Examensimulatie deel 3: twee uur lang opdrachten uit H2 tot H4 in je tenant, met een Panopto-opname naar je map Cloud Services.",null],
+["11:15–12:15","CLD","Deel 2 oefenen: bij elke oefening van H5 en H6 meteen de juiste screenshot terugvinden in je logboek.",null],
+["13:15–16:30","CLD","Inzichtvragen over de hele cursus, alle reeksen tot 90%.",["CLD","1–10"]],
+["17:00–18:30","CLD","Examencheck: Ente-MFA werkt in de browser, Panopto en Schoolyear werken, de Panopto-map is gedeeld met beide lesgevers als Maker, je logboek staat open, een tweede scherm is losgekoppeld.",null],
+["20:00–21:00","CLD","Vroeg slapen.",null]]},
+{d:"2027-01-11",m:"CLD",ex:"CLD",note:"08:15–12:15, GSCHT.0.031 Auditorium",b:[
+["15:00–18:00","LIN","Linux van nul op een verse kloon: vast IP met netplan, SSH-sleutels, ufw, gebruikers en rechten (2775). Daarna DNS met BIND9 en een DHCP-server.",["LIN","14–16"]]]},
+{d:"2027-01-12",m:"LIN",b:[
+["09:00–12:15","LIN","Opdracht 5 (Samba) van nul, zonder stappenplan en op tijd. Daarna Apache met HTTPS en <code>ufw allow 'Apache Full'</code>.",["LIN","17 en 20"]],
+["13:15–16:30","LIN","Theorie: de slides H1 tot en met H8 en het Linux Handbook. Daarna alle Linux-reeksen gemengd tot 90%.",["LIN","1–22"]],
+["17:00–18:30","LIN","Scripting (H6) en troubleshooting (H7): <code>journalctl</code>, <code>systemctl status</code>, <code>ss -tulpn</code>.",["LIN","9–10 en 19"]],
+["20:00–21:00","LIN","Vroeg slapen. Controleer op Orion of de examen-instructies er staan.",null]]},
+{d:"2027-01-13",m:"LIN",ex:"LIN",note:"08:15–12:15, Resto P (rij A–O)",b:[
+["14:00–17:00","ITSM","P6 stap 1 tot 6: één A4 per stap, met de checklists voor het intakegesprek en het Plan van Aanpak.",["ITSM","1–5"]]]},
+{d:"2027-01-14",m:"ITSM",b:[
+["09:00–12:15","ITSM","ITIL v4 (beide lessen): de begrippen, de waardeketen, en incident, probleem, aanvraag en change. Neem tien situaties uit je eigen labo en deel ze in.",["ITSM","7–8"]],
+["13:15–16:30","ITSM","GDPR. Daarna Trello, de offerte en het voortgangsrapport. Oefen open vragen: schrijf het antwoord eerst op papier en vergelijk met de cursus.",["ITSM","6 en 9"]],
+["17:00–18:30","ITSM","Alle ITSM-reeksen gemengd tot 90%.",["ITSM","1–9"]],
+["20:00–21:00","ITSM","Vroeg slapen.",null]]},
+{d:"2027-01-15",m:"ITSM",ex:"ITSM",note:"09:00–11:00, laptoplokalen GSCHB (zie TimeEdit voor jouw lokaal)",b:[]}
+];
+
+const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fmt=(s,o)=>pd(s).toLocaleDateString("nl-BE",o);
+const n=new Date(),pad=x=>String(x).padStart(2,"0");
+const today=`${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`;
+const col=k=>`var(--${k})`;
+let st={},nick="";
+const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const key=()=>"studieplan:"+nick.toLowerCase();
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+
+document.getElementById("tl").innerHTML=days.map(x=>{
+ const c=x.ex?("ex"+(["NET","LIN"].includes(x.ex)?" alt":"")):x.m==="REST"?"rest":x.half?"half":"";
+ return `<a href="#d${x.d}" class="${c} ${x.d===today?"now":""}" style="--c:${col(x.m)}" title="${fmt(x.d,{weekday:"long",day:"numeric",month:"long"})}${x.ex?" – examen "+V[x.ex]:""}">${x.ex?`<em>${Q[x.ex][1]}</em>`:""}<i></i><small>${pd(x.d).getDate()}</small></a>`}).join("");
+document.getElementById("key").innerHTML=Object.keys(V).map(k=>`<span style="--c:${col(k)}">${V[k]}</span>`).join("")+`<span style="--c:var(--acc)">examen</span><span style="--c:var(--REST)">rust</span>`;
+document.getElementById("goals").innerHTML=G.map(([k,t,r])=>`<div style="--c:${col(k)}"><span class="d">${fmt(EX[k],{weekday:"long",day:"numeric",month:"long"})}</span><h3>${V[k]}</h3><p>${t}</p><p class="r">${r}</p></div>`).join("");
+
+const ql=q=>q?`<br><a href="${QH}${Q[q[0]][0]}" target="_blank" rel="noopener">Quiz Hub · ${Q[q[0]][1]} · reeks ${q[1]}</a>`:"";
+document.getElementById("days").innerHTML=days.map(x=>{
+ const h=`<div class="dh"><h3>${fmt(x.d,{weekday:"long",day:"numeric",month:"long"})}</h3>${x.ex?`<span class="x">Examen ${V[x.ex]}</span>`:""}${x.note?`<span>${x.note}</span>`:""}</div>`;
+ const bl=x.b.map((b,i)=>{const id=`b${x.d}-${i}`;return `<div class="bl ${st[id]?"done":""}" data-v="${b[1]}" style="--c:${col(b[1])}"><input type="checkbox" id="${id}" ${st[id]?"checked":""} aria-label="${b[0]} afgewerkt"><label class="t" for="${id}"><b>${b[1]==="REST"?"Rust":Q[b[1]][1]}</b>${b[0]}</label><p>${b[2]}${ql(b[3])}</p></div>`}).join("");
+ return `<section class="day ${x.ex?"ex":""} ${x.d===today?"now":""}" id="d${x.d}" style="--c:${col(x.m)}">${h}${bl}</section>`}).join("");
+
+const all=[...document.querySelectorAll(".bl input")];
+const prog=()=>{const k=all.filter(e=>e.checked).length;document.getElementById("pr").textContent=Math.round(k/all.length*100)+" %";document.getElementById("prl").textContent=`van de blokken afgevinkt (${k} van ${all.length})`};
+const save=()=>{if(!nick)return;LS.set(key(),st);const p=LS.get("studieplan-nicks",{});p[nick.toLowerCase()]={n:nick,t:Date.now()};LS.set("studieplan-nicks",p)};
+const apply=s=>{st=s||{};all.forEach(e=>{e.checked=!!st[e.id];e.closest(".bl").classList.toggle("done",e.checked)});prog()};
+document.getElementById("days").addEventListener("change",e=>{const t=e.target;if(t.type!=="checkbox")return;if(!nick){t.checked=!t.checked;askNick();return}if(t.checked)st[t.id]=1;else delete st[t.id];t.closest(".bl").classList.toggle("done",t.checked);save();prog()});
+const dlg=document.getElementById("nk"),nki=document.getElementById("nki"),nke=document.getElementById("nke");
+const showWho=()=>{document.getElementById("who").innerHTML=nick?`Voortgang van <b>${esc(nick)}</b><button type="button" id="sw">Andere nickname</button>`:`<button type="button" id="sw">Nickname invullen</button>`;document.getElementById("sw").onclick=askNick};
+const login=n=>{nick=n;LS.set("studieplan-current",n);apply(LS.get(key(),{}));save();showWho()};
+function askNick(){const p=Object.values(LS.get("studieplan-nicks",{})).sort((a,b)=>b.t-a.t);
+ document.getElementById("nkl").innerHTML=p.map(x=>`<button type="button" data-n="${esc(x.n)}">${esc(x.n)}</button>`).join("");
+ nki.value="";nke.textContent="";dlg.showModal();nki.focus()}
+document.getElementById("nkl").addEventListener("click",e=>{const b=e.target.closest("button");if(b){login(b.dataset.n);dlg.close()}});
+document.getElementById("nkf").addEventListener("submit",e=>{const v=nki.value.trim().replace(/\s+/g," ");if(v.length<2){e.preventDefault();nke.textContent="Gebruik minstens 2 tekens.";return}login(v)});
+dlg.addEventListener("cancel",e=>{if(!nick)e.preventDefault()});
+const cur=LS.get("studieplan-current","");if(cur)login(cur);else{apply({});showWho();askNick()}
+
+const nx=Object.entries(EX).find(([,d])=>d>=today);
+if(nx){const dd=Math.round((pd(nx[1])-pd(today))/864e5);document.getElementById("cd").textContent=dd===0?"Vandaag":dd+(dd===1?" dag":" dagen");document.getElementById("cdl").textContent=`tot ${V[nx[0]]}, ${fmt(nx[1],{weekday:"long",day:"numeric",month:"long"})}`}
+else{document.getElementById("cd").textContent="Klaar";document.getElementById("cdl").textContent="alle examens zijn voorbij"}
+
+const F=[["ALL","Alles"],...Object.keys(V).map(k=>[k,Q[k][1]])];
+const chips=document.getElementById("chips");
+chips.innerHTML=F.map(([k,t],i)=>`<button type="button" data-f="${k}" aria-pressed="${i===0}">${t}</button>`).join("");
+chips.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const f=b.dataset.f;
+ chips.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ document.querySelectorAll(".day").forEach(s=>{let any=false;s.querySelectorAll(".bl").forEach(r=>{const v=r.dataset.v,ok=f==="ALL"||v===f||(f==="CLD"&&v==="EXO");r.hidden=!ok;any=any||ok});s.hidden=!any&&!(s.classList.contains("ex")&&(f==="ALL"||s.querySelector(".x")?.textContent.includes(V[f])))})});
+
+if(today>="2026-12-22"&&today<="2027-01-15")setTimeout(()=>document.getElementById("d"+today)?.scrollIntoView({block:"start"}),300);
+}
+</script>
+</body>
+</html>
