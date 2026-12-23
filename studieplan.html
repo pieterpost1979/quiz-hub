@@ -145,7 +145,7 @@ const Q={WIN:["windows-sysadmin","Windows"],NET:["networking-essentials","Netwer
 const V={WIN:"Windows System Administration",NET:"Netwerk Essentials",CLD:"Cloud Services",LIN:"Linux System Administrator",ITSM:"IT Service Management"};
 const EX={WIN:"2027-01-06",NET:"2027-01-08",CLD:"2027-01-11",LIN:"2027-01-13",ITSM:"2027-01-15"};
 const G=[
-["WIN","Examen volgens Orion: eerst 1 uur theorie (30%), dan 3 uur praktijk (70%). Je mag de cursus, je notities en het internet gebruiken, maar geen AI. Een opdracht zoals Deelopdracht 2 bouw je van nul in een verse omgeving zonder draaiboek: pfSense, AD DS en DNS, DHCP met relay en failover, OU's en gebruikers, IIS met HTTPS, DFS met AGDLP en GPO's.","Klaarzetten: map Defaults (gesysprepte W11 en WS2025), map ExWsa_Initialen met de basis-pfSense, Panopto-map ExWsa_Initialen gedeeld als Maker. Theorie DNS en AD/FS goed kennen."],
+["WIN","Examen volgens Orion: eerst 1 uur theorie (30%) zonder hulpmiddelen, dan 3 uur praktijk (70%). Bij de praktijk mag je de cursus, je notities en het internet gebruiken, maar geen AI. Een opdracht zoals Deelopdracht 2 bouw je van nul in een verse omgeving zonder draaiboek: pfSense, AD DS en DNS, DHCP met relay en failover, OU's en gebruikers, IIS met HTTPS, DFS met AGDLP en GPO's.","Klaarzetten: map Defaults (gesysprepte W11 en WS2025), map ExWsa_Initialen met de basis-pfSense, Panopto-map ExWsa_Initialen gedeeld als Maker. Theorie DNS en AD/FS goed kennen."],
 ["NET","Deel 1 en 2 in Ans zonder hulpmiddelen: theorie van module 2 tot en met 16, praktijkvragen en de voorbereiding van een Packet Tracer-configuratie. Deel 3: die configuratie uitvoeren met een Panopto-opname en screenshots, met je goedgekeurde cheat sheet als enige hulp.","Om 13:00 stipt in GSCHB.4.037, met een balpen. Panopto-map Networking Essentials gedeeld als Maker."],
 ["CLD","15% inzichtvragen, 35% logboek H5 Intune en H6 Power Platform, en 50% praktijktest in je tenant: Entra, OneDrive, SharePoint, Teams en Exchange. Je logboek H5 en H6 moet af zijn vóór het examen, met scherpe screenshots van je volledige scherm.","Let op de kwaliteit van je screenshots. MFA via Ente in de browser, werk altijd als admin_voornaam@domein.be."],
 ["LIN","De vorm van het examen volgt nog op Orion. Doel: opdracht 5 (Samba) en een server met SSH, ufw, DNS, DHCP en Apache van nul kunnen bouwen, en de commando's uit het handboek kennen.","Leer het Linux Handbook van Flavio Copes en de slides H1 tot en met H8."],
@@ -188,7 +188,7 @@ const days=[
 ["17:00–18:30","CLD","H6: AI en Copilot. Laat de AI-vragen een webanalyse tot vandaag doen, kopieer de antwoorden naar je logboek en markeer de kern.",["CLD","10"]],
 ["20:00–21:00","NET","Module 14 en 15: transport- en applicatielaag.",["NET","10"]]]},
 {d:"2026-12-30",m:"WIN",b:[
-["09:00–12:15","WIN","IIS zoals opgave 5: WEB01 in de DMZ en niet in het domein, een zelfondertekend certificaat, de HTTPS-binding, een A-record en het certificaat via een GPO naar de clients. Zonder certificaatwaarschuwing op de client.",["WIN","20–21"]],
+["09:00–12:15","WIN","IIS zoals opgave 5: WEB01 in de DMZ en niet in het domein, een zelfondertekend certificaat, de HTTPS-binding, een A-record en het certificaat via een GPO naar de clients. Zonder certificaatwaarschuwing op de client.",null],
 ["13:15–16:30","CLD","H6 Power Platform: de Power Automate-flow van Adventure Bay en de opdracht Forms, SharePoint en Mail. In het logboek komen afbeeldingen van de gemaakte en van de uitgevoerde flow.",["CLD","10"]],
 ["17:00–18:30","NET","Module 16 en 17: beveiliging (SSH, wachtwoorden) en een klein netwerk bouwen.",["NET","11, 14 en 15"]],
 ["20:00–21:00","WIN","Herhaalquiz Windows 20–24, met de PowerShell-commando's.",["WIN","22–24"]]]},
@@ -202,7 +202,7 @@ const days=[
 ["17:00–18:30","NET","Alle PT-oefeningen uit de meldingen opnieuw, en je cheat sheet ernaast. Wat je mist, kun je niet meer toevoegen, dus leer het uit het hoofd.",null],
 ["20:00–21:00","LIN","Linux Handbook (Flavio Copes): pagina 1 tot 25 lezen, en de commando's uittesten op een Ubuntu-kloon.",["LIN","1–6"]]]},
 {d:"2027-01-03",m:"WIN",b:[
-["09:00–13:00","WIN","Examensimulatie zoals op 6 januari: 1 uur theorie (quiz en open vragen), dan 3 uur praktijk vanuit de map Defaults, met een Panopto-opname, in een browser zonder AI.",["WIN","25"]],
+["09:00–13:00","WIN","Examensimulatie zoals op 6 januari: 1 uur theorie zonder hulpmiddelen (quiz en open vragen), dan 3 uur praktijk vanuit de map Defaults, met een Panopto-opname, in een browser zonder AI.",["WIN","25"]],
 ["14:00–16:30","WIN","De fouten van de simulatie wegwerken. Theorie DNS herhalen: forward en reverse zones, recordtypes, forwarders en troubleshooting.",["WIN","1–3"]],
 ["17:00–18:30","CLD","Praktijk Entra in je tenant: gebruikers, groepen, licenties, rollen en Conditional Access (report-only, en sluit je break-glassaccounts uit). Zet Ente op als MFA-methode in de browser en test die eerst met een ander account.",["CLD","2–4"]],
 ["20:00–21:00","NET","NetAcad: de module quizzes 2 tot 8.",null]]},
@@ -251,7 +251,7 @@ const days=[
 ["13:15–16:30","ITSM","GDPR. Daarna Trello, de offerte en het voortgangsrapport. Oefen open vragen: schrijf het antwoord eerst op papier en vergelijk met de cursus.",["ITSM","6 en 9"]],
 ["17:00–18:30","ITSM","Alle ITSM-reeksen gemengd tot 90%.",["ITSM","1–9"]],
 ["20:00–21:00","ITSM","Vroeg slapen.",null]]},
-{d:"2027-01-15",m:"ITSM",ex:"ITSM",note:"09:00–11:00, laptoplokalen GSCHB (zie TimeEdit voor jouw lokaal)",b:[]}
+{d:"2027-01-15",m:"ITSM",ex:"ITSM",note:"09:15–11:15 volgens de docent (TimeEdit zegt 09:00), laptoplokalen GSCHB",b:[]}
 ];
 
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
